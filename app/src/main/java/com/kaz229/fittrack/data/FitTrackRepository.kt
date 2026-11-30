@@ -1,11 +1,15 @@
 package com.kaz229.fittrack.data
 
 import android.content.Context
+import com.kaz229.fittrack.data.treadmill.TreadmillRecorder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
+import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Point d'entrée unique vers les données. Les écrans et le ViewModel ne connaissent
@@ -22,6 +26,7 @@ class FitTrackRepository(
     private val openFoodFacts: OpenFoodFactsClient = OpenFoodFactsClient(),
     private val healthConnect: HealthConnectManager? = null,
     private val kazis: KazisClient = KazisClient(),
+    private val treadmillSampleDao: TreadmillSampleDao? = null,
 ) {
 
     val profile: Flow<UserProfile> = userPreferences.profile
@@ -128,6 +133,56 @@ class FitTrackRepository(
     suspend fun deleteSession(session: Session) {
         context?.let { SessionReminder.cancel(it, session.id) }
         sessionDao.delete(session)
+    }
+
+    // --- Tapis connecté ------------------------------------------------------
+
+    /** Le détail seconde par seconde d'une séance sur tapis connecté (vide sinon). */
+    fun treadmillSamples(sessionId: Long): Flow<List<TreadmillSample>> =
+        treadmillSampleDao?.observeForSession(sessionId) ?: flowOf(emptyList())
+
+    /** Le poids du profil, qui sert à estimer les calories pendant l'enregistrement. */
+    suspend fun currentWeightKg(): Double = userPreferences.profile.first().weightKg
+
+    /**
+     * Enregistre une séance sur tapis connecté et son détail seconde par seconde.
+     *
+     * Les calories viennent de l'enregistrement (équations ACSM, vitesse et inclinaison
+     * réelles) plutôt que du MET fixe « tapis » : c'est tout l'intérêt de la connexion.
+     * Renvoie l'identifiant de la séance, ou null si la courroie n'a jamais tourné.
+     */
+    suspend fun saveTreadmillSession(
+        recorder: TreadmillRecorder,
+        note: String,
+        date: LocalDate = LocalDate.now(),
+    ): Long? {
+        if (!recorder.started) return null
+        val distance = String.format(Locale.FRENCH, "%.2f km", recorder.distanceM / 1000)
+        val sessionId = sessionDao.insert(
+            Session(
+                kind = SessionKind.CARDIO.id,
+                epochDay = date.toEpochDay(),
+                activityId = "tapis",
+                durationMinutes = (recorder.movingSeconds / 60.0).roundToInt().coerceAtLeast(1),
+                caloriesBurned = recorder.kcal.roundToInt(),
+                note = note.ifBlank { "Tapis connecté · $distance" },
+                finished = true,
+            ),
+        )
+        treadmillSampleDao?.insertAll(
+            recorder.points.mapIndexed { index, point ->
+                TreadmillSample(
+                    sessionId = sessionId,
+                    second = point.second,
+                    speedKmh = point.speedKmh,
+                    distanceM = point.distanceM,
+                    inclinePercent = point.inclinePercent,
+                    heartRate = point.heartRate,
+                    machineDistanceM = recorder.machineDistanceAt(index),
+                )
+            },
+        )
+        return sessionId
     }
 
     // --- Séries --------------------------------------------------------------
@@ -524,6 +579,7 @@ class FitTrackRepository(
                     exercises = ExerciseCatalog.get(context),
                     healthConnect = HealthConnectManager(context.applicationContext),
                     kazis = KazisClient(),
+                    treadmillSampleDao = db.treadmillSampleDao(),
                 ).also { instance = it }
             }
         }

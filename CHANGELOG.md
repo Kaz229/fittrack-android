@@ -3,6 +3,15 @@
 Numérotation `MAJEUR.MINEUR.CORRECTIF`. Le numéro vit dans `app/build.gradle.kts`
 (`versionName`), et `versionCode` s'incrémente de un à chaque version publiée.
 
+## Non publié
+
+### Nouveautés
+- **Tapis connecté** : connexion Bluetooth directe à un tapis FTMS, enregistrement de la séance seconde par seconde (vitesse, distance, inclinaison, cardio), sans passer par l'appli du fabricant ni par Health Connect, qui n'en reçoivent qu'un résumé.
+- **Analyse d'allure** d'une séance sur tapis : allure moyenne, meilleure minute, kilomètre par kilomètre et courbe de vitesse.
+- **Pilotage du tapis** depuis l'app : marche, pause, arrêt, vitesse (± 0,5 km/h et raccourcis 4 · 6 · 8 · 10) et inclinaison. Chaque consigne est bornée à ce que le tapis déclare accepter.
+- Calories d'une séance sur tapis calculées d'après la vitesse et l'inclinaison réelles (équations ACSM), et non plus un MET fixe.
+- Écran de diagnostic : les trames brutes reçues du tapis, à copier.
+
 ## 1.1.1 (2026-11-02)
 
 ### Corrections

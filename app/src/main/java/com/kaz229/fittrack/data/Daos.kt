@@ -170,3 +170,13 @@ interface FoodProductDao {
     )
     suspend fun search(query: String, limit: Int = 8): List<FoodProduct>
 }
+
+/** Le détail seconde par seconde des séances sur tapis connecté. */
+@Dao
+interface TreadmillSampleDao {
+    @Insert
+    suspend fun insertAll(samples: List<TreadmillSample>)
+
+    @Query("SELECT * FROM treadmill_samples WHERE sessionId = :sessionId ORDER BY second")
+    fun observeForSession(sessionId: Long): Flow<List<TreadmillSample>>
+}

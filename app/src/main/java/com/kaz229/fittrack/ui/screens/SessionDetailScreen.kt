@@ -36,6 +36,7 @@ import com.kaz229.fittrack.data.Exercise
 import com.kaz229.fittrack.data.ExerciseBlock
 import com.kaz229.fittrack.data.ExerciseSet
 import com.kaz229.fittrack.data.Session
+import com.kaz229.fittrack.data.treadmill.PaceAnalysis
 import com.kaz229.fittrack.ui.CatalogState
 import com.kaz229.fittrack.ui.formatDay
 import com.kaz229.fittrack.ui.formatVolume
@@ -50,6 +51,7 @@ import com.kaz229.fittrack.ui.formatWeight
 fun SessionDetailScreen(
     session: Session?,
     blocks: List<ExerciseBlock>,
+    paceAnalysis: PaceAnalysis? = null,
     exercisesById: Map<String, Exercise>,
     catalog: CatalogState,
     onQueryChange: (String) -> Unit,
@@ -92,10 +94,24 @@ fun SessionDetailScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     SessionStat("Date", formatDay(session.epochDay))
-                    SessionStat("Séries", totalSets.toString())
-                    SessionStat("Volume", formatVolume(totalVolume))
+                    if (paceAnalysis != null) {
+                        SessionStat("Durée", "${session.durationMinutes} min")
+                        SessionStat("Calories", "${session.caloriesBurned} kcal")
+                    } else {
+                        SessionStat("Séries", totalSets.toString())
+                        SessionStat("Volume", formatVolume(totalVolume))
+                    }
                 }
             }
+        }
+
+        // Séance sur tapis connecté : l'allure remplace les exercices
+        if (paceAnalysis != null) {
+            item { PaceAnalysisCard(paceAnalysis) }
+            if (session.note.isNotBlank()) {
+                item { Text(text = session.note, style = MaterialTheme.typography.bodyMedium) }
+            }
+            return@LazyColumn
         }
 
         items(blocks, key = { it.exerciseId }) { block ->

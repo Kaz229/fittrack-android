@@ -39,3 +39,37 @@ fun formatDay(epochDay: Long, today: LocalDate = LocalDate.now()): String {
         }
     }
 }
+
+/** Allure de course : « 5'32" /km ». */
+fun formatPace(secondsPerKm: Double?): String {
+    if (secondsPerKm == null || secondsPerKm.isNaN() || secondsPerKm.isInfinite() || secondsPerKm <= 0) {
+        return "–"
+    }
+    val total = secondsPerKm.roundToInt()
+    return String.format(Locale.FRENCH, "%d'%02d\" /km", total / 60, total % 60)
+}
+
+/** Allure déduite d'une vitesse : 12 km/h donnent 5'00" /km. */
+fun formatPaceFromSpeed(speedKmh: Double): String =
+    if (speedKmh <= 0) "–" else formatPace(3600.0 / speedKmh)
+
+/** « 850 m » sous le kilomètre, « 5,24 km » au-delà. */
+fun formatDistance(meters: Double): String = when {
+    meters < 1000 -> "${meters.roundToInt()} m"
+    else -> String.format(Locale.FRENCH, "%.2f km", meters / 1000)
+}
+
+/** Durée d'effort : « 4:05 », ou « 1:02:30 » au-delà d'une heure. */
+fun formatDuration(seconds: Int): String {
+    val h = seconds / 3600
+    val m = (seconds % 3600) / 60
+    val s = seconds % 60
+    return if (h > 0) {
+        String.format(Locale.FRENCH, "%d:%02d:%02d", h, m, s)
+    } else {
+        String.format(Locale.FRENCH, "%d:%02d", m, s)
+    }
+}
+
+/** « 8,5 km/h ». */
+fun formatSpeed(speedKmh: Double): String = String.format(Locale.FRENCH, "%.1f km/h", speedKmh)

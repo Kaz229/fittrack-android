@@ -29,6 +29,9 @@ import com.kaz229.fittrack.data.Session
 import com.kaz229.fittrack.data.ThemeChoice
 import com.kaz229.fittrack.data.SyncResult
 import com.kaz229.fittrack.data.UserProfile
+import com.kaz229.fittrack.data.treadmill.PaceAnalysis
+import com.kaz229.fittrack.data.treadmill.PaceAnalyzer
+import com.kaz229.fittrack.data.treadmill.PacePoint
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -195,6 +198,18 @@ class FitTrackViewModel(application: Application) : AndroidViewModel(application
     val openSessionBlocks: StateFlow<List<ExerciseBlock>> = openSessionId
         .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else repository.sessionBlocks(id) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** L'analyse d'allure d'une séance sur tapis connecté, null pour les autres séances. */
+    val openSessionPace: StateFlow<PaceAnalysis?> = openSessionId
+        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else repository.treadmillSamples(id) }
+        .map { samples ->
+            PaceAnalyzer.analyze(
+                samples.map {
+                    PacePoint(it.second, it.speedKmh, it.distanceM, it.inclinePercent, it.heartRate)
+                },
+            )
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun openSession(sessionId: Long) { openSessionId.value = sessionId }
 
