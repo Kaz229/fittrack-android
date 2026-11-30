@@ -3,6 +3,12 @@
 Numérotation `MAJEUR.MINEUR.CORRECTIF`. Le numéro vit dans `app/build.gradle.kts`
 (`versionName`), et `versionCode` s'incrémente de un à chaque version publiée.
 
+## Non publié
+
+### Nouveautés
+- **Historique des repas** : l'onglet Repas remonte les jours passés (flèches ‹ ›, ou calendrier en touchant la date). Le journal, les calories et les macros s'affichent pour le jour choisi.
+- Un aliment d'un jour passé se **remange aujourd'hui** en un tap (↻), au même moment de la journée.
+
 ## 1.1.1 (2026-11-02)
 
 ### Corrections

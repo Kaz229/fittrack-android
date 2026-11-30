@@ -1,6 +1,8 @@
 package com.kaz229.fittrack.ui
 
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -39,3 +41,12 @@ fun formatDay(epochDay: Long, today: LocalDate = LocalDate.now()): String {
         }
     }
 }
+
+/**
+ * Le sélecteur de date de Material compte en millisecondes UTC, minuit pile : la
+ * conversion passe par UTC, sinon un fuseau à l'ouest décale tout d'un jour.
+ */
+fun LocalDate.toPickerMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+fun pickerMillisToDate(millis: Long): LocalDate =
+    Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()

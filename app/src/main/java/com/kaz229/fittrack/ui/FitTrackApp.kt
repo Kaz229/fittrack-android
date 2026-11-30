@@ -119,7 +119,9 @@ fun FitTrackApp(viewModel: FitTrackViewModel = viewModel()) {
     val volumeToday by viewModel.todayVolume.collectAsStateWithLifecycle()
     val setCountToday by viewModel.todaySetCount.collectAsStateWithLifecycle()
     val sessions by viewModel.sessions.collectAsStateWithLifecycle()
-    val meals by viewModel.todayMeals.collectAsStateWithLifecycle()
+    val meals by viewModel.dayMeals.collectAsStateWithLifecycle()
+    val mealsMacros by viewModel.dayMacros.collectAsStateWithLifecycle()
+    val mealsDay by viewModel.mealsDay.collectAsStateWithLifecycle()
     val macros by viewModel.todayMacros.collectAsStateWithLifecycle()
     val scanState by viewModel.scan.collectAsStateWithLifecycle()
     val healthState by viewModel.health.collectAsStateWithLifecycle()
@@ -287,10 +289,14 @@ fun FitTrackApp(viewModel: FitTrackViewModel = viewModel()) {
             composable(Tab.MEALS.route) {
                 MealsScreen(
                     meals = meals,
-                    macros = macros,
+                    macros = mealsMacros,
                     macroGoals = profile.macroGoals,
+                    day = mealsDay,
+                    today = viewModel.todayDate,
+                    onDayChange = viewModel::showMealsDay,
                     onDelete = viewModel::deleteMeal,
                     onMove = viewModel::moveMeal,
+                    onRepeatToday = viewModel::repeatMealToday,
                 )
             }
             composable(FOOD_SEARCH) {
