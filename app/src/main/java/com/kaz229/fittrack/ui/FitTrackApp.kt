@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
@@ -66,6 +67,7 @@ import com.kaz229.fittrack.ui.screens.ProfileScreen
 import com.kaz229.fittrack.ui.screens.ScanScreen
 import com.kaz229.fittrack.ui.screens.SessionDetailScreen
 import com.kaz229.fittrack.ui.screens.SessionsScreen
+import com.kaz229.fittrack.ui.screens.TreadmillScreen
 
 /** Les quatre onglets de la barre du bas. Les autres écrans s'empilent par-dessus. */
 private enum class Tab(
@@ -87,6 +89,7 @@ private const val HEALTH = "health"
 private const val KAZIS = "kazis"
 private const val FOOD_SEARCH = "food-search"
 private const val NEEDS = "needs"
+private const val TREADMILL = "treadmill"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -135,6 +138,7 @@ fun FitTrackApp(viewModel: FitTrackViewModel = viewModel()) {
     val openSession by viewModel.openSession.collectAsStateWithLifecycle()
     val openSessionBlocks by viewModel.openSessionBlocks.collectAsStateWithLifecycle()
     val exerciseDetail by viewModel.exerciseDetail.collectAsStateWithLifecycle()
+    val openSessionPace by viewModel.openSessionPace.collectAsStateWithLifecycle()
 
     val isTopLevel = currentTab != null
     val title = when (currentRoute) {
@@ -146,6 +150,7 @@ fun FitTrackApp(viewModel: FitTrackViewModel = viewModel()) {
         KAZIS -> "Repas dictés"
         FOOD_SEARCH -> "Chercher un aliment"
         NEEDS -> "Mes besoins"
+        TREADMILL -> "Tapis connecté"
         else -> currentTab?.label ?: "FitTrack"
     }
 
@@ -202,6 +207,12 @@ fun FitTrackApp(viewModel: FitTrackViewModel = viewModel()) {
                     horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    SmallFloatingActionButton(onClick = { navController.navigate(TREADMILL) }) {
+                        Icon(
+                            Icons.Filled.Bluetooth,
+                            contentDescription = "Séance sur tapis connecté",
+                        )
+                    }
                     SmallFloatingActionButton(onClick = { showCardioDialog = true }) {
                         Icon(
                             Icons.AutoMirrored.Filled.DirectionsRun,
@@ -362,6 +373,7 @@ fun FitTrackApp(viewModel: FitTrackViewModel = viewModel()) {
                 SessionDetailScreen(
                     session = openSession,
                     blocks = openSessionBlocks,
+                    paceAnalysis = openSessionPace,
                     exercisesById = exercisesById,
                     catalog = catalog,
                     onQueryChange = viewModel::onQueryChange,
@@ -373,6 +385,21 @@ fun FitTrackApp(viewModel: FitTrackViewModel = viewModel()) {
                         viewModel.finishGymSession(duration, note)
                         navController.popBackStack()
                     },
+                )
+            }
+            composable(TREADMILL) {
+                // Propre à cet écran : la liaison avec le tapis se coupe quand on le quitte
+                val treadmillViewModel: TreadmillViewModel = viewModel()
+                TreadmillScreen(
+                    viewModel = treadmillViewModel,
+                    onSaved = { sessionId ->
+                        navController.popBackStack()
+                        if (sessionId != null) {
+                            viewModel.openSession(sessionId)
+                            navController.navigate(SESSION_DETAIL)
+                        }
+                    },
+                    onLeave = { navController.popBackStack() },
                 )
             }
             composable(EXERCISE_DETAIL) {

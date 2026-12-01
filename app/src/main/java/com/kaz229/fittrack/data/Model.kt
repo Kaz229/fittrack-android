@@ -119,3 +119,34 @@ data class ExerciseBlock(
     val volume: Double get() = sets.sumOf { it.volume }
     val bestWeight: Double get() = sets.maxOfOrNull { it.weightKg } ?: 0.0
 }
+
+/**
+ * Une seconde d'une séance sur tapis connecté : vitesse, distance cumulée, inclinaison
+ * et fréquence cardiaque si le tapis les envoie.
+ *
+ * [second] ne compte que le temps où la courroie tourne : une pause n'apparaît pas.
+ * [distanceM] est intégrée à partir de la vitesse ; [machineDistanceM] est celle que
+ * le tapis affiche, gardée pour comparer les deux.
+ */
+@Entity(
+    tableName = "treadmill_samples",
+    foreignKeys = [
+        ForeignKey(
+            entity = Session::class,
+            parentColumns = ["id"],
+            childColumns = ["sessionId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("sessionId")],
+)
+data class TreadmillSample(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sessionId: Long,
+    val second: Int,
+    val speedKmh: Double,
+    val distanceM: Double,
+    val inclinePercent: Double? = null,
+    val heartRate: Int? = null,
+    val machineDistanceM: Int? = null,
+)

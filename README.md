@@ -35,6 +35,13 @@ Rien d'autre ne sort du téléphone, et les deux restent facultatifs.
   montre) sont reprises depuis Health Connect. Quand la même séance arrive deux fois — Lyfta
   la relaie sur Strava, qui l'écrit à son tour — seule celle de l'application où elle a été
   saisie est gardée.
+- **Tapis connecté** : l'app se connecte en Bluetooth à un tapis compatible FTMS (la norme
+  « Fitness Machine », parlée par la plupart des tapis récents, FitShow compris) et enregistre la
+  séance seconde par seconde : vitesse, distance, inclinaison, cardio. On y gagne ce que l'appli
+  du fabricant ne transmet pas : **l'allure**, kilomètre par kilomètre, la meilleure minute et la
+  courbe de vitesse. Les calories suivent la vitesse et la pente réelles (équations ACSM). Le
+  tapis se **pilote** aussi depuis l'app : marche, pause, arrêt, vitesse, inclinaison. Rien ne
+  quitte le téléphone : la liaison est directe, sans serveur.
 - **Repas au code-barres** : on scanne le produit, l'app récupère ses valeurs nutritionnelles chez
   Open Food Facts, on saisit la quantité en grammes et l'apport est calculé au prorata —
   calories, protéines, glucides, lipides.
@@ -119,6 +126,10 @@ app/src/main/
     │   ├── Exercise.kt            # exercice du catalogue + libellés FR
     │   ├── ExerciseCatalog.kt     # chargement, recherche, filtres
     │   ├── Activities.kt          # activités cardio (MET) et calcul des calories
+    │   ├── treadmill/             # tapis connecté
+    │   │   ├── Ftms.kt            # protocole FTMS : décodage des trames, commandes (Kotlin pur)
+    │   │   ├── PaceAnalysis.kt    # enregistrement, allure, kilomètres, calories ACSM (Kotlin pur)
+    │   │   └── TreadmillBle.kt    # liaison Bluetooth : recherche, connexion, file GATT
     │   ├── Daos.kt                # requêtes Room
     │   ├── FitTrackDatabase.kt
     │   ├── UserPreferences.kt     # poids + objectif (DataStore)
@@ -126,6 +137,7 @@ app/src/main/
     └── ui/
         ├── FitTrackApp.kt         # navigation et onglets
         ├── FitTrackViewModel.kt
+        ├── TreadmillViewModel.kt  # séance sur tapis : enregistrement et pilotage
         ├── Format.kt              # affichage des poids, volumes et dates
         ├── theme/Theme.kt
         └── screens/               # Accueil, Séances, Séance, Exercices, Fiche, Repas, Scan, Profil
