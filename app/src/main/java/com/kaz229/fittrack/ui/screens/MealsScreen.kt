@@ -18,9 +18,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -44,8 +52,12 @@ import com.kaz229.fittrack.data.MacroGoals
 import com.kaz229.fittrack.data.MacroTotals
 import com.kaz229.fittrack.data.Meal
 import com.kaz229.fittrack.data.MealType
+import com.kaz229.fittrack.ui.formatDay
 import com.kaz229.fittrack.ui.formatGrams
+import com.kaz229.fittrack.ui.pickerMillisToDate
+import com.kaz229.fittrack.ui.toPickerMillis
 import com.kaz229.fittrack.ui.theme.LocalMacroColors
+import java.time.LocalDate
 import kotlin.math.roundToInt
 
 /**
@@ -53,16 +65,51 @@ import kotlin.math.roundToInt
  *
  * Les repas sont groupés par moment de la journée, dans l'ordre où on les prend :
  * un trou se voit alors tout de suite, là qu'une liste à plat le noyait.
+ *
+ * Les flèches de l'en-tête remontent les jours passés : on y retrouve ce qu'on a
+ * mangé, et un tap réinscrit un aliment aujourd'hui.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MealsScreen(
     meals: List<Meal>,
     macros: MacroTotals,
     macroGoals: MacroGoals,
+    day: LocalDate,
+    today: LocalDate,
+    onDayChange: (LocalDate) -> Unit,
     onDelete: (Meal) -> Unit,
     onMove: (Meal, MealType) -> Unit,
+    onRepeatToday: (Meal) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isPast = day.isBefore(today)
+    var pickingDate by remember { mutableStateOf(false) }
+    if (pickingDate) {
+        val todayMillis = today.toPickerMillis()
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = day.toPickerMillis(),
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= todayMillis
+                override fun isSelectableYear(year: Int) = year <= today.year
+            },
+        )
+        DatePickerDialog(
+            onDismissRequest = { pickingDate = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pickerState.selectedDateMillis?.let { onDayChange(pickerMillisToDate(it)) }
+                        pickingDate = false
+                    },
+                ) { Text("Afficher") }
+            },
+            dismissButton = { TextButton(onClick = { pickingDate = false }) { Text("Annuler") } },
+        ) {
+            DatePicker(state = pickerState)
+        }
+    }
+
     // La ligne qu'on veut ranger ailleurs : le choix du moment se fait dans une feuille
     var moving by remember { mutableStateOf<Meal?>(null) }
     moving?.let { meal ->
@@ -100,6 +147,21 @@ fun MealsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(text = "Repas", style = MaterialTheme.typography.headlineMedium)
+                DaySelector(
+                    day = day,
+                    today = today,
+                    onPrevious = { onDayChange(day.minusDays(1)) },
+                    onNext = { onDayChange(day.plusDays(1)) },
+                    onPick = { pickingDate = true },
+                    onToday = { onDayChange(today) },
+                )
+                if (isPast && meals.isNotEmpty()) {
+                    Text(
+                        text = "Touche ↻ pour remanger un aliment aujourd'hui.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
 
@@ -108,8 +170,10 @@ fun MealsScreen(
                 MealBlock(
                     type = type,
                     meals = byType[type].orEmpty(),
+                    isPast = isPast,
                     onDelete = onDelete,
                     onMove = { moving = it },
+                    onRepeatToday = onRepeatToday,
                 )
             }
         }
@@ -121,8 +185,10 @@ fun MealsScreen(
 private fun MealBlock(
     type: MealType,
     meals: List<Meal>,
+    isPast: Boolean,
     onDelete: (Meal) -> Unit,
     onMove: (Meal) -> Unit,
+    onRepeatToday: (Meal) -> Unit,
 ) {
     val filled = meals.isNotEmpty()
     Row(modifier = Modifier.fillMaxWidth()) {
@@ -132,7 +198,7 @@ private fun MealBlock(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (!filled) {
-                EmptyMeal(type)
+                EmptyMeal(type, isPast)
                 return@Column
             }
             Card(
@@ -167,6 +233,7 @@ private fun MealBlock(
                             meal = meal,
                             onDelete = { onDelete(meal) },
                             onMove = { onMove(meal) },
+                            onRepeatToday = if (isPast) ({ onRepeatToday(meal) }) else null,
                         )
                     }
                 }
@@ -200,7 +267,12 @@ private fun TimelineMarker(filled: Boolean) {
 }
 
 @Composable
-private fun MealLine(meal: Meal, onDelete: () -> Unit, onMove: () -> Unit) {
+private fun MealLine(
+    meal: Meal,
+    onDelete: () -> Unit,
+    onMove: () -> Unit,
+    onRepeatToday: (() -> Unit)? = null,
+) {
     val colors = LocalMacroColors.current
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -225,6 +297,15 @@ private fun MealLine(meal: Meal, onDelete: () -> Unit, onMove: () -> Unit) {
                     MacroTag("G ${meal.carbsG.roundToInt()} g", colors.carbs)
                     MacroTag("L ${meal.fatG.roundToInt()} g", colors.fat)
                 }
+            }
+        }
+        onRepeatToday?.let {
+            IconButton(onClick = it) {
+                Icon(
+                    Icons.Filled.Replay,
+                    contentDescription = "Remanger ${meal.name} aujourd'hui",
+                    tint = MaterialTheme.colorScheme.primary,
+                )
             }
         }
         IconButton(onClick = onMove) {
@@ -291,7 +372,7 @@ private fun MacroTag(text: String, color: Color) {
 
 /** Un repas vide reste visible : c'est ce qui rappelle de le remplir. */
 @Composable
-private fun EmptyMeal(type: MealType) {
+private fun EmptyMeal(type: MealType, isPast: Boolean) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -304,7 +385,7 @@ private fun EmptyMeal(type: MealType) {
             .padding(18.dp),
     ) {
         Text(
-            text = "Ajouter ${type.label.lowercase()}",
+            text = if (isPast) "Rien de noté" else "Ajouter ${type.label.lowercase()}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -323,5 +404,44 @@ fun EmptyState(message: String, modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+/**
+ * « ‹ Hier › » : on recule d'un jour, on avance jusqu'à aujourd'hui, et toucher la
+ * date ouvre le calendrier pour sauter plus loin.
+ */
+@Composable
+private fun DaySelector(
+    day: LocalDate,
+    today: LocalDate,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onPick: () -> Unit,
+    onToday: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onPrevious) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Jour précédent")
+        }
+        Text(
+            text = formatDay(day.toEpochDay(), today),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(onClickLabel = "Choisir une date", onClick = onPick)
+                .padding(vertical = 8.dp),
+        )
+        IconButton(onClick = onNext, enabled = day.isBefore(today)) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Jour suivant")
+        }
+        if (day.isBefore(today)) {
+            TextButton(onClick = onToday) { Text("Aujourd'hui") }
+        }
     }
 }

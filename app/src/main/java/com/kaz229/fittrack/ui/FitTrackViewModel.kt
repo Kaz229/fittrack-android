@@ -470,6 +470,29 @@ class FitTrackViewModel(application: Application) : AndroidViewModel(application
     val todayMacros: StateFlow<MacroTotals> = repository.macrosForDay(today)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MacroTotals())
 
+    // --- Journal : le jour consulté ------------------------------------------
+
+    /** Le jour affiché dans l'onglet Repas : aujourd'hui par défaut, jamais dans le futur. */
+    private val _mealsDay = MutableStateFlow(today)
+    val mealsDay: StateFlow<LocalDate> = _mealsDay
+
+    val dayMeals: StateFlow<List<Meal>> = _mealsDay
+        .flatMapLatest { repository.mealsForDay(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val dayMacros: StateFlow<MacroTotals> = _mealsDay
+        .flatMapLatest { repository.macrosForDay(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MacroTotals())
+
+    val todayDate: LocalDate get() = today
+
+    fun showMealsDay(date: LocalDate) {
+        _mealsDay.value = minOf(date, today)
+    }
+
+    /** Réinscrit aujourd'hui, au même moment de la journée, un aliment d'un jour passé. */
+    fun repeatMealToday(meal: Meal) = repeatMeal(meal, MealType.byId(meal.mealType))
+
     fun addCardioSession(activityId: String, durationMinutes: Int, note: String) =
         viewModelScope.launch {
             repository.addCardioSession(activityId, durationMinutes, note, today)

@@ -6,6 +6,8 @@ Numérotation `MAJEUR.MINEUR.CORRECTIF`. Le numéro vit dans `app/build.gradle.k
 ## Non publié
 
 ### Nouveautés
+- **Historique des repas** : l'onglet Repas remonte les jours passés (flèches ‹ ›, ou calendrier en touchant la date). Le journal, les calories et les macros s'affichent pour le jour choisi.
+- Un aliment d'un jour passé se **remange aujourd'hui** en un tap (↻), au même moment de la journée.
 - **Tapis connecté** : connexion Bluetooth directe à un tapis FTMS, enregistrement de la séance seconde par seconde (vitesse, distance, inclinaison, cardio), sans passer par l'appli du fabricant ni par Health Connect, qui n'en reçoivent qu'un résumé.
 - **Analyse d'allure** d'une séance sur tapis : allure moyenne, meilleure minute, kilomètre par kilomètre et courbe de vitesse.
 - **Pilotage du tapis** depuis l'app : marche, pause, arrêt, vitesse (± 0,5 km/h et raccourcis 4 · 6 · 8 · 10) et inclinaison. Chaque consigne est bornée à ce que le tapis déclare accepter.

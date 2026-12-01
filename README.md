@@ -48,6 +48,8 @@ Rien d'autre ne sort du téléphone, et les deux restent facultatifs.
 - **Recherche par nom** : « sky » retrouve le skyr mangé il y a deux jours, à réinscrire en un
   tap, puis propose les produits d'Open Food Facts. L'historique passe devant : on remange
   surtout les mêmes choses, et il répond sans réseau.
+- **Historique des repas** : les flèches de l'onglet Repas remontent les jours passés, et la date
+  ouvre un calendrier. Un aliment d'un jour passé se remange aujourd'hui en un tap.
 - **Saisie libre** : pour la cuisine maison ou un produit absent de la base, avec macros optionnelles.
 - **Accueil** : bilan calorique du jour (ingéré / brûlé / net), macros face aux objectifs, volume
   soulevé, progression vers l'objectif, historique des 7 derniers jours.
