@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Logo Repfuel : un R plein dont la panse porte une jauge en creux.
+  Logo Repfuel : un R plein dont la panse porte un haltère en creux.
   Les creux sont de vrais trous (evenOdd) et non des formes peintes de la couleur
   du fond : l'icône reste juste en notification et en icône à thème (monochrome).
   Le dessin tient dans la zone sûre de 66 dp au centre de l'icône adaptative.
@@ -15,13 +15,12 @@
         android:scaleY="0.6"
         android:translateX="24"
         android:translateY="24">
-        <!-- Fût et panse du R, percés de l'arc de la jauge et de son aiguille -->
+        <!-- Fût et panse du R, percés de la silhouette de l'haltère -->
         <path
             android:fillColor="#CCFF00"
             android:fillType="evenOdd"
             android:pathData="M14,10H50A30,30 0,0 1,50,70H34V90H14Z
-                M36.32,45.93A17.75,17.75 0,0 1,69.68,45.93A2.75,2.75 0,0 1,64.51,47.81A12.25,12.25 0,0 0,41.49,47.81A2.75,2.75 0,0 1,36.32,45.93Z
-                M58.16,44.63L51.1,47.92A4.5,4.5 0,1 0,57.48,52.39Z" />
+                M38,34H42V29H47V37.5H61V29H66V34H70V46H66V51H61V42.5H47V51H42V46H38Z" />
         <!-- Jambe du R -->
         <path
             android:fillColor="#CCFF00"

@@ -3,6 +3,11 @@
 Numérotation `MAJEUR.MINEUR.CORRECTIF`. Le numéro vit dans `app/build.gradle.kts`
 (`versionName`), et `versionCode` s'incrémente de un à chaque version publiée.
 
+## 1.4.1 (2026-12-15)
+
+### Corrections
+- L'icône porte désormais un **haltère** à la place de la jauge : en petit, sur l'écran d'accueil ou dans une notification, la jauge ne se lisait plus que comme un trait courbe.
+
 ## 1.4.0 (2026-12-15)
 
 ### Nouveautés
