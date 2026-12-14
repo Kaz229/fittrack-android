@@ -11,6 +11,11 @@ Numérotation `MAJEUR.MINEUR.CORRECTIF`. Le numéro vit dans `app/build.gradle.k
 ### Corrections
 - La recherche d'exercices ne fige plus la saisie : le filtrage des 1 324 exercices se fait hors du fil principal, sur un index sans accents calculé une seule fois.
 
+## 1.4.1 (2026-12-15)
+
+### Corrections
+- L'icône porte désormais un **haltère** à la place de la jauge : en petit, sur l'écran d'accueil ou dans une notification, la jauge ne se lisait plus que comme un trait courbe.
+
 ## 1.4.0 (2026-12-15)
 
 ### Nouveautés
