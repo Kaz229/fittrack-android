@@ -107,7 +107,7 @@ class IdleSessionWorker(
     override suspend fun doWork(): Result {
         val sessionId = inputData.getLong(SESSION_ID, -1)
         if (sessionId < 0) return Result.success()
-        val session = FitTrackDatabase.get(applicationContext).sessionDao().findById(sessionId)
+        val session = RepfuelDatabase.get(applicationContext).sessionDao().findById(sessionId)
         // Séance terminée ou supprimée entre-temps : plus rien à rappeler
         if (session == null || session.finished) return Result.success()
         SessionReminder.notifyIdle(applicationContext, sessionId)

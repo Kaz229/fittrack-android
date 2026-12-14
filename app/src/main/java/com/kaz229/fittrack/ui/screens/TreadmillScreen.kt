@@ -132,7 +132,7 @@ fun TreadmillScreen(
             }
             !permissionsGranted -> item {
                 InfoCard(
-                    text = "Pour trouver ton tapis, FitTrack a besoin d'accéder au Bluetooth. " +
+                    text = "Pour trouver ton tapis, Repfuel a besoin d'accéder au Bluetooth. " +
                         "Rien d'autre que les mesures du tapis ne transite.",
                     action = "Autoriser le Bluetooth",
                     onAction = { permissionLauncher.launch(BlePermissions.required()) },

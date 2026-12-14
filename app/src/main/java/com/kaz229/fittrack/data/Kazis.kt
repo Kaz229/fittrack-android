@@ -12,7 +12,7 @@ import java.time.LocalDate
  * Un repas déposé par un assistant sur Kazis, en attente de récupération.
  *
  * Deux formes : soit tout est renseigné (nom, calories, macros), soit seuls
- * [barcode] et [grams] le sont — c'est alors à FitTrack de retrouver le produit
+ * [barcode] et [grams] le sont — c'est alors à Repfuel de retrouver le produit
  * chez Open Food Facts, avec le cache qu'il possède déjà.
  */
 data class KazisMeal(

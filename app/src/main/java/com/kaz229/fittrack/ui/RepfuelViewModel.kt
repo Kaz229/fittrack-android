@@ -8,7 +8,7 @@ import com.kaz229.fittrack.data.Exercise
 import com.kaz229.fittrack.data.ExerciseBlock
 import com.kaz229.fittrack.data.ExerciseCatalog
 import com.kaz229.fittrack.data.ExerciseSet
-import com.kaz229.fittrack.data.FitTrackRepository
+import com.kaz229.fittrack.data.RepfuelRepository
 import com.kaz229.fittrack.data.FoodLookup
 import com.kaz229.fittrack.data.FoodProduct
 import com.kaz229.fittrack.data.FoodSearch
@@ -118,9 +118,9 @@ data class ExerciseDetail(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class FitTrackViewModel(application: Application) : AndroidViewModel(application) {
+class RepfuelViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository = FitTrackRepository.get(application)
+    private val repository = RepfuelRepository.get(application)
     private val today: LocalDate = LocalDate.now()
 
     /** « Dimanche 2 novembre », pour l'en-tête de l'accueil. */

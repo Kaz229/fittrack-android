@@ -93,7 +93,7 @@ private const val TREADMILL = "treadmill"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FitTrackApp(viewModel: FitTrackViewModel = viewModel()) {
+fun RepfuelApp(viewModel: RepfuelViewModel = viewModel()) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -153,7 +153,7 @@ fun FitTrackApp(viewModel: FitTrackViewModel = viewModel()) {
         FOOD_SEARCH -> "Chercher un aliment"
         NEEDS -> "Mes besoins"
         TREADMILL -> "Tapis connecté"
-        else -> currentTab?.label ?: "FitTrack"
+        else -> currentTab?.label ?: "Repfuel"
     }
 
     Scaffold(

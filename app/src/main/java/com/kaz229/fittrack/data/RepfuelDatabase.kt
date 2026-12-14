@@ -18,7 +18,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
     version = 4,
     exportSchema = false,
 )
-abstract class FitTrackDatabase : RoomDatabase() {
+abstract class RepfuelDatabase : RoomDatabase() {
     abstract fun sessionDao(): SessionDao
     abstract fun exerciseSetDao(): ExerciseSetDao
     abstract fun mealDao(): MealDao
@@ -27,7 +27,7 @@ abstract class FitTrackDatabase : RoomDatabase() {
 
     companion object {
         @Volatile
-        private var instance: FitTrackDatabase? = null
+        private var instance: RepfuelDatabase? = null
 
         /**
          * v1 → v2 : arrivée des macronutriments et du cache Open Food Facts.
@@ -97,10 +97,10 @@ abstract class FitTrackDatabase : RoomDatabase() {
             }
         }
 
-        fun get(context: Context): FitTrackDatabase = instance ?: synchronized(this) {
+        fun get(context: Context): RepfuelDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(
                 context.applicationContext,
-                FitTrackDatabase::class.java,
+                RepfuelDatabase::class.java,
                 "fittrack.db",
             ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
         }

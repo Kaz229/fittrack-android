@@ -34,7 +34,7 @@ import com.kaz229.fittrack.ui.KazisState
 /**
  * Réglages des repas dictés à Kazis.
  *
- * FitTrack va chercher ce qui a été déposé ; rien n'est poussé vers lui. La
+ * Repfuel va chercher ce qui a été déposé ; rien n'est poussé vers lui. La
  * récupération se fait au lancement de l'app, et à la demande depuis cet écran.
  */
 @Composable
@@ -64,7 +64,7 @@ fun KazisScreen(
         )
         Text(
             text = "Dis à Kazis ce que tu as mangé, sur Telegram ou depuis un assistant, " +
-                "et retrouve-le ici. FitTrack vient chercher les repas au lancement, " +
+                "et retrouve-le ici. Repfuel vient chercher les repas au lancement, " +
                 "et quand tu appuies sur le bouton.",
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -143,9 +143,9 @@ fun KazisScreen(
             fontWeight = FontWeight.SemiBold,
         )
         Text(
-            text = "Les repas attendent sur ton serveur tant que FitTrack ne les a pas pris : " +
+            text = "Les repas attendent sur ton serveur tant que Repfuel ne les a pas pris : " +
                 "rien ne se perd si le téléphone est éteint. Un repas donné par code-barres " +
-                "arrive sans valeurs, et c'est FitTrack qui le retrouve chez Open Food Facts. " +
+                "arrive sans valeurs, et c'est Repfuel qui le retrouve chez Open Food Facts. " +
                 "Un produit introuvable reste en attente plutôt que d'être enregistré faux.",
             style = MaterialTheme.typography.bodySmall,
         )

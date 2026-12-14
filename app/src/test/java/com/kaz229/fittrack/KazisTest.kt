@@ -43,7 +43,7 @@ class KazisTest {
 
         val meal = KazisClient.parseMeals(json).single()
 
-        // Sans valeurs mais avec un code : c'est à FitTrack d'interroger Open Food Facts.
+        // Sans valeurs mais avec un code : c'est à Repfuel d'interroger Open Food Facts.
         assertTrue(meal.needsLookup)
         assertEquals("3017620422003", meal.barcode)
         assertEquals(30.0, meal.grams!!, 0.001)

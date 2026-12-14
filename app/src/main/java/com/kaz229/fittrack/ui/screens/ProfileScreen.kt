@@ -180,7 +180,7 @@ fun ProfileScreen(
             ) {
                 Text("Comment sont calculées les calories ?", fontWeight = FontWeight.SemiBold)
                 Text(
-                    text = "FitTrack utilise la formule MET : " +
+                    text = "Repfuel utilise la formule MET : " +
                         "kcal = MET × 3,5 × poids(kg) ÷ 200 × durée(min). " +
                         "Chaque sport a son propre MET (course 9,8 ; football 7,0 ; yoga 2,5…). " +
                         "C'est une estimation, pas une mesure médicale.",
