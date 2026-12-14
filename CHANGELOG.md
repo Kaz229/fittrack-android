@@ -3,12 +3,26 @@
 Numérotation `MAJEUR.MINEUR.CORRECTIF`. Le numéro vit dans `app/build.gradle.kts`
 (`versionName`), et `versionCode` s'incrémente de un à chaque version publiée.
 
-## 1.2.0 (2026-12-14)
+## 1.3.0 (2026-12-14)
 
 ### Nouveautés
 - **Chronomètre de repos** : il démarre à chaque série ajoutée, collé en bas de la séance. ±15 s ou « Passer » ; la durée réglée devient celle des repos suivants (90 s au départ). Le décompte s'affiche aussi dans les notifications, et le téléphone **vibre à la fin même écran éteint**.
 - **Courbe de progression** sur la fiche de chaque exercice : la meilleure valeur de chaque séance, en charge max ou en 1RM estimé (formule d'Epley), avec le gain depuis la première séance.
 - **Volume par semaine** en tête des séances, sur 12 semaines, comparé à la moyenne des semaines d'avant. Tant que la semaine en cours est vide, la carte parle de la précédente.
+
+## 1.2.0 (2026-12-01)
+
+### Nouveautés
+- **Historique des repas** : l'onglet Repas remonte les jours passés (flèches ‹ ›, ou calendrier en touchant la date). Le journal, les calories et les macros s'affichent pour le jour choisi.
+- Un aliment d'un jour passé se **remange aujourd'hui** en un tap (↻), au même moment de la journée.
+- **Tapis connecté** : connexion Bluetooth directe à un tapis FTMS, enregistrement de la séance seconde par seconde (vitesse, distance, inclinaison, cardio), sans passer par l'appli du fabricant ni par Health Connect, qui n'en reçoivent qu'un résumé.
+- **Analyse d'allure** d'une séance sur tapis : allure moyenne, meilleure minute, kilomètre par kilomètre et courbe de vitesse.
+- **Pilotage du tapis** depuis l'app : marche, pause, arrêt, vitesse (± 0,5 km/h et raccourcis 4 · 6 · 8 · 10) et inclinaison. Chaque consigne est bornée à ce que le tapis déclare accepter.
+- Calories d'une séance sur tapis calculées d'après la vitesse et l'inclinaison réelles (équations ACSM), et non plus un MET fixe.
+- Écran de diagnostic : les trames brutes reçues du tapis, à copier.
+
+### Corrections
+- L'icône de l'onglet Exercices se retourne dans les langues écrites de droite à gauche, et la compilation ne remonte plus d'avertissement (merci à Doomguy-BFG9000, #15).
 
 ## 1.1.1 (2026-11-02)
 

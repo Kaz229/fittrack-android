@@ -8,8 +8,14 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [Session::class, ExerciseSet::class, Meal::class, FoodProduct::class],
-    version = 3,
+    entities = [
+        Session::class,
+        ExerciseSet::class,
+        Meal::class,
+        FoodProduct::class,
+        TreadmillSample::class,
+    ],
+    version = 4,
     exportSchema = false,
 )
 abstract class FitTrackDatabase : RoomDatabase() {
@@ -17,6 +23,7 @@ abstract class FitTrackDatabase : RoomDatabase() {
     abstract fun exerciseSetDao(): ExerciseSetDao
     abstract fun mealDao(): MealDao
     abstract fun foodProductDao(): FoodProductDao
+    abstract fun treadmillSampleDao(): TreadmillSampleDao
 
     companion object {
         @Volatile
@@ -64,12 +71,38 @@ abstract class FitTrackDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v3 → v4 : le détail seconde par seconde des séances sur tapis connecté.
+         * Simple ajout de table : rien d'existant n'est touché.
+         */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `treadmill_samples` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`sessionId` INTEGER NOT NULL, " +
+                        "`second` INTEGER NOT NULL, " +
+                        "`speedKmh` REAL NOT NULL, " +
+                        "`distanceM` REAL NOT NULL, " +
+                        "`inclinePercent` REAL, " +
+                        "`heartRate` INTEGER, " +
+                        "`machineDistanceM` INTEGER, " +
+                        "FOREIGN KEY(`sessionId`) REFERENCES `sessions`(`id`) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_treadmill_samples_sessionId`" +
+                        " ON `treadmill_samples` (`sessionId`)",
+                )
+            }
+        }
+
         fun get(context: Context): FitTrackDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(
                 context.applicationContext,
                 FitTrackDatabase::class.java,
                 "fittrack.db",
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
         }
     }
 }

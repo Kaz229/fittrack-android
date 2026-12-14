@@ -3,6 +3,8 @@ package com.kaz229.fittrack
 import com.kaz229.fittrack.ui.formatDay
 import com.kaz229.fittrack.ui.formatVolume
 import com.kaz229.fittrack.ui.formatWeight
+import com.kaz229.fittrack.ui.pickerMillisToDate
+import com.kaz229.fittrack.ui.toPickerMillis
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
@@ -31,5 +33,13 @@ class FormatTest {
         assertEquals("Aujourd'hui", formatDay(today.toEpochDay(), today))
         assertEquals("Hier", formatDay(today.minusDays(1).toEpochDay(), today))
         assertEquals("lun. 17/8", formatDay(today.minusDays(3).toEpochDay(), today))
+    }
+
+    @Test
+    fun `the date picker round trip keeps the same day`() {
+        val day = LocalDate.of(2026, 11, 29)
+        assertEquals(day, pickerMillisToDate(day.toPickerMillis()))
+        // Minuit UTC pile : ce que renvoie le sélecteur de Material
+        assertEquals(1_795_910_400_000L, day.toPickerMillis())
     }
 }

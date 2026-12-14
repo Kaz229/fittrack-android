@@ -31,6 +31,9 @@ import com.kaz229.fittrack.data.WeekVolume
 import com.kaz229.fittrack.data.ThemeChoice
 import com.kaz229.fittrack.data.SyncResult
 import com.kaz229.fittrack.data.UserProfile
+import com.kaz229.fittrack.data.treadmill.PaceAnalysis
+import com.kaz229.fittrack.data.treadmill.PaceAnalyzer
+import com.kaz229.fittrack.data.treadmill.PacePoint
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -197,6 +200,18 @@ class FitTrackViewModel(application: Application) : AndroidViewModel(application
     val openSessionBlocks: StateFlow<List<ExerciseBlock>> = openSessionId
         .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else repository.sessionBlocks(id) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** L'analyse d'allure d'une séance sur tapis connecté, null pour les autres séances. */
+    val openSessionPace: StateFlow<PaceAnalysis?> = openSessionId
+        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else repository.treadmillSamples(id) }
+        .map { samples ->
+            PaceAnalyzer.analyze(
+                samples.map {
+                    PacePoint(it.second, it.speedKmh, it.distanceM, it.inclinePercent, it.heartRate)
+                },
+            )
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun openSession(sessionId: Long) { openSessionId.value = sessionId }
 
@@ -493,6 +508,29 @@ class FitTrackViewModel(application: Application) : AndroidViewModel(application
 
     val todayMacros: StateFlow<MacroTotals> = repository.macrosForDay(today)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MacroTotals())
+
+    // --- Journal : le jour consulté ------------------------------------------
+
+    /** Le jour affiché dans l'onglet Repas : aujourd'hui par défaut, jamais dans le futur. */
+    private val _mealsDay = MutableStateFlow(today)
+    val mealsDay: StateFlow<LocalDate> = _mealsDay
+
+    val dayMeals: StateFlow<List<Meal>> = _mealsDay
+        .flatMapLatest { repository.mealsForDay(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val dayMacros: StateFlow<MacroTotals> = _mealsDay
+        .flatMapLatest { repository.macrosForDay(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MacroTotals())
+
+    val todayDate: LocalDate get() = today
+
+    fun showMealsDay(date: LocalDate) {
+        _mealsDay.value = minOf(date, today)
+    }
+
+    /** Réinscrit aujourd'hui, au même moment de la journée, un aliment d'un jour passé. */
+    fun repeatMealToday(meal: Meal) = repeatMeal(meal, MealType.byId(meal.mealType))
 
     fun addCardioSession(activityId: String, durationMinutes: Int, note: String) =
         viewModelScope.launch {
