@@ -44,6 +44,7 @@ class ExerciseCatalog private constructor(private val context: Context) {
                         target = item.getString("target"),
                         secondaryMuscles = item.getJSONArray("secondary").toStringList(),
                         steps = item.getJSONArray("steps").toStringList(),
+                        photo = item.optString("photo").ifEmpty { null },
                     ),
                 )
             }
@@ -55,6 +56,7 @@ class ExerciseCatalog private constructor(private val context: Context) {
 
     companion object {
         private const val ASSET_NAME = "exercises.json"
+        private val DIACRITICS = Regex("\\p{Mn}+")
 
         @Volatile
         private var instance: ExerciseCatalog? = null
@@ -77,14 +79,14 @@ class ExerciseCatalog private constructor(private val context: Context) {
             return exercises.filter { exercise ->
                 (bodyPart == null || exercise.bodyPart == bodyPart) &&
                     (equipment == null || exercise.equipment == equipment) &&
-                    (needle.isEmpty() || normalize(exercise.searchIndex).contains(needle))
+                    (needle.isEmpty() || exercise.normalizedIndex.contains(needle))
             }
         }
 
         /** Minuscules sans accents, pour que « épaules » trouve « epaules ». */
         fun normalize(value: String): String =
             Normalizer.normalize(value.lowercase(), Normalizer.Form.NFD)
-                .replace(Regex("\\p{Mn}+"), "")
+                .replace(DIACRITICS, "")
                 .trim()
     }
 }

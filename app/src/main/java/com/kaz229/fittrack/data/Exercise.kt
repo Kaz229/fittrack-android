@@ -14,7 +14,17 @@ data class Exercise(
     val target: String,
     val secondaryMuscles: List<String>,
     val steps: List<String>,
+    /**
+     * Préfixe des photos embarquées (`assets/photos/<photo>_0.webp`, puis `_1`), ou null.
+     * Elles viennent de free-exercise-db, dans le domaine public ; un exercice sur quatre
+     * environ en a, celles dont le nom correspond sans ambiguïté.
+     */
+    val photo: String? = null,
 ) {
+    /** Les photos de l'exercice, position de départ puis d'arrivée. */
+    val photoPaths: List<String>
+        get() = photo?.let { listOf("photos/${it}_0.webp", "photos/${it}_1.webp") }.orEmpty()
+
     val bodyPartLabel: String get() = Labels.bodyPart(bodyPart)
     val equipmentLabel: String get() = Labels.equipment(equipment)
     val targetLabel: String get() = Labels.muscle(target)
@@ -25,6 +35,9 @@ data class Exercise(
         name, target, bodyPart, equipment,
         Labels.muscle(target), Labels.bodyPart(bodyPart), Labels.equipment(equipment),
     ).joinToString(" ").lowercase()
+
+    /** [searchIndex] sans accents, calculé une fois : la recherche le relit à chaque lettre tapée. */
+    val normalizedIndex: String by lazy { ExerciseCatalog.normalize(searchIndex) }
 }
 
 /** Traduction en français des libellés techniques du jeu de données. */

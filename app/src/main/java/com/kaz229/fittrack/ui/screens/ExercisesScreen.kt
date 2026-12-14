@@ -132,13 +132,22 @@ private fun FilterRow(
 
 @Composable
 private fun ExerciseRow(exercise: Exercise, onClick: () -> Unit) {
-    Column(
+    androidx.compose.foundation.layout.Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        ExerciseThumbnail(exercise)
+        ExerciseRowText(exercise)
+    }
+}
+
+@Composable
+private fun ExerciseRowText(exercise: Exercise) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             text = exercise.name,
             style = MaterialTheme.typography.titleMedium,

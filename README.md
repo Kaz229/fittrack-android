@@ -1,6 +1,6 @@
 # Repfuel
 
-**Version 1.4.0** — les nouveautés de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
+**Version 1.5.0** — les nouveautés de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
 
 > Anciennement **FitTrack**. Le nom change, pas l'app : l'identifiant interne
 > (`com.kaz229.fittrack`) reste le même, donc la mise à jour garde toutes tes données.
@@ -154,9 +154,15 @@ sous licence MIT. `assets/exercises.json` en est un extrait : identifiant, nom, 
 matériel, muscles ciblés et consignes en français.
 
 Les **images et GIFs** de ce jeu de données appartiennent à [Gym visual](https://gymvisual.com/) et
-ne sont pas redistribuables sans licence propre : ils ne sont donc **pas** embarqués ici. Pour
-illustrer les exercices, il faudra soit obtenir une licence auprès de Gym visual, soit utiliser des
-médias libres.
+ne sont pas redistribuables sans licence propre : ils ne sont donc **pas** embarqués ici.
+
+Les **photos** viennent de [free-exercise-db](https://github.com/yuhonas/free-exercise-db), dans le
+domaine public (Unlicense) : deux photos par exercice, position de départ et d'arrivée, réduites
+à 360 px en WebP dans `assets/photos/` (environ 5 Mo). Les deux catalogues ne nomment pas les
+exercices de la même façon : un exercice n'a de photo que si les noms concordent sans ambiguïté
+(même matériel, mêmes mots discriminants comme « incline », « one arm » ou « seated »), soit 378
+exercices sur 1 324, dont les plus courants. Le champ `photo` d'`exercises.json` donne le préfixe
+des fichiers.
 
 ## Données nutritionnelles
 
