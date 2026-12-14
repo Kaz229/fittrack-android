@@ -3,6 +3,14 @@
 Numérotation `MAJEUR.MINEUR.CORRECTIF`. Le numéro vit dans `app/build.gradle.kts`
 (`versionName`), et `versionCode` s'incrémente de un à chaque version publiée.
 
+## 1.5.0 (2026-12-15)
+
+### Nouveautés
+- Les exercices ont enfin des **photos** : une vignette dans le catalogue, et sur la fiche la position de départ et celle d'arrivée en alternance. Elles viennent de [free-exercise-db](https://github.com/yuhonas/free-exercise-db), dans le domaine public, et sont embarquées dans l'app : aucune connexion nécessaire. 378 exercices sur 1 324 en ont, dont les plus courants ; les autres gardent un pictogramme, faute de photo libre dont le nom corresponde sans ambiguïté.
+
+### Corrections
+- La recherche d'exercices ne fige plus la saisie : le filtrage des 1 324 exercices se fait hors du fil principal, sur un index sans accents calculé une seule fois.
+
 ## 1.4.0 (2026-12-15)
 
 ### Nouveautés

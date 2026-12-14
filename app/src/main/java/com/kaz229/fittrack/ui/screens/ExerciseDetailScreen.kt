@@ -34,6 +34,9 @@ fun ExerciseDetailScreen(detail: ExerciseDetail?, modifier: Modifier = Modifier)
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        if (exercise.photoPaths.isNotEmpty()) {
+            item { ExercisePhotos(exercise) }
+        }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(

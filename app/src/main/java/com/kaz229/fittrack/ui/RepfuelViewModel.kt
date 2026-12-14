@@ -34,6 +34,7 @@ import com.kaz229.fittrack.data.UserProfile
 import com.kaz229.fittrack.data.treadmill.PaceAnalysis
 import com.kaz229.fittrack.data.treadmill.PaceAnalyzer
 import com.kaz229.fittrack.data.treadmill.PacePoint
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -43,6 +44,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -139,14 +141,27 @@ class RepfuelViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { allExercises.value = repository.exercises.all() }
     }
 
-    val catalog: StateFlow<CatalogState> = combine(
+    /** Filtrer 1324 exercices à chaque lettre se fait hors du fil principal, pour ne pas figer la saisie. */
+    private val filteredExercises = combine(
         allExercises,
         query,
         bodyPartFilter,
         equipmentFilter,
     ) { exercises, text, bodyPart, equipment ->
+        ExerciseCatalog.filter(exercises, text, bodyPart, equipment)
+    }.flowOn(Dispatchers.Default)
+
+    // Le texte saisi vient directement de [query], jamais du résultat filtré : sinon le
+    // champ attendrait le filtrage et le curseur sauterait.
+    val catalog: StateFlow<CatalogState> = combine(
+        allExercises,
+        query,
+        bodyPartFilter,
+        equipmentFilter,
+        filteredExercises,
+    ) { exercises, text, bodyPart, equipment, filtered ->
         CatalogState(
-            exercises = ExerciseCatalog.filter(exercises, text, bodyPart, equipment),
+            exercises = filtered,
             bodyParts = exercises.map { it.bodyPart }.distinct().sortedBy(Labels::bodyPart),
             equipments = exercises.map { it.equipment }.distinct().sortedBy(Labels::equipment),
             query = text,
