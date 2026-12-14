@@ -151,7 +151,7 @@ class HealthConnectManager(private val context: Context) {
     /**
      * Les séances enregistrées par d'autres applications sur la période.
      *
-     * Celles que FitTrack a écrites sont écartées : elles viennent d'ici, les réimporter
+     * Celles que Repfuel a écrites sont écartées : elles viennent d'ici, les réimporter
      * créerait un doublon à chaque synchronisation.
      */
     suspend fun foreignSessions(
@@ -223,7 +223,7 @@ class HealthConnectManager(private val context: Context) {
         /**
          * Heure conventionnelle de début d'une séance.
          *
-         * FitTrack ne retient que le jour d'une séance, jamais l'heure ; Health Connect
+         * Repfuel ne retient que le jour d'une séance, jamais l'heure ; Health Connect
          * exige un créneau. Les séances d'une même journée sont donc posées à la suite
          * à partir de 18 h, dans l'ordre de leur identifiant : sans ce décalage, deux
          * séances du même jour se chevaucheraient et Health Connect les refuserait.
@@ -348,7 +348,7 @@ class HealthConnectManager(private val context: Context) {
 
         /**
          * Correspondance avec les types d'exercice de Health Connect. Le catalogue cardio
-         * de FitTrack est plus fin que ce que couvrent les constantes : tout ce qui n'a
+         * de Repfuel est plus fin que ce que couvrent les constantes : tout ce qui n'a
          * pas d'équivalent direct retombe sur « autre entraînement », qui reste exact.
          */
         private fun exerciseType(session: Session): Int =

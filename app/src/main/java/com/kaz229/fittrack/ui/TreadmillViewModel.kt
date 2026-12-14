@@ -4,7 +4,7 @@ import android.app.Application
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.kaz229.fittrack.data.FitTrackRepository
+import com.kaz229.fittrack.data.RepfuelRepository
 import com.kaz229.fittrack.data.treadmill.FtmsControl
 import com.kaz229.fittrack.data.treadmill.SettingRange
 import com.kaz229.fittrack.data.treadmill.TreadmillBle
@@ -39,7 +39,7 @@ data class TreadmillTargets(
  */
 class TreadmillViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository = FitTrackRepository.get(application)
+    private val repository = RepfuelRepository.get(application)
     val ble = TreadmillBle(application)
 
     private val _snapshot = MutableStateFlow(TreadmillSnapshot())

@@ -18,7 +18,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Conversion des séances et repas de FitTrack vers les enregistrements Health Connect.
+ * Conversion des séances et repas de Repfuel vers les enregistrements Health Connect.
  *
  * Le point sensible est l'heure : l'app ne retient que le jour, Health Connect exige un
  * créneau. Deux séances du même jour ne doivent donc jamais se chevaucher.

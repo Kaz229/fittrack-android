@@ -142,7 +142,7 @@ private val BentoTypography = Typography().let { base ->
 }
 
 @Composable
-fun FitTrackTheme(
+fun RepfuelTheme(
     choice: ThemeChoice = ThemeChoice.SYSTEM,
     content: @Composable () -> Unit,
 ) {

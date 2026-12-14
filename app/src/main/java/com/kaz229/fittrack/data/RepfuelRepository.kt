@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
  * Point d'entrée unique vers les données. Les écrans et le ViewModel ne connaissent
  * ni Room ni DataStore : le jour où le stockage change, seul ce fichier bouge.
  */
-class FitTrackRepository(
+class RepfuelRepository(
     private val context: Context? = null,
     private val sessionDao: SessionDao,
     private val exerciseSetDao: ExerciseSetDao,
@@ -581,12 +581,12 @@ class FitTrackRepository(
         const val SYNC_DAYS = 30
 
         @Volatile
-        private var instance: FitTrackRepository? = null
+        private var instance: RepfuelRepository? = null
 
-        fun get(context: Context): FitTrackRepository = instance ?: synchronized(this) {
+        fun get(context: Context): RepfuelRepository = instance ?: synchronized(this) {
             instance ?: run {
-                val db = FitTrackDatabase.get(context)
-                FitTrackRepository(
+                val db = RepfuelDatabase.get(context)
+                RepfuelRepository(
                     context = context.applicationContext,
                     sessionDao = db.sessionDao(),
                     exerciseSetDao = db.exerciseSetDao(),

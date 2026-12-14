@@ -79,7 +79,7 @@ fun HealthConnectScreen(
             HealthConnectAvailability.UNSUPPORTED -> InfoCard(
                 title = "Indisponible sur cet appareil",
                 body = "Health Connect demande une version d'Android plus récente. " +
-                    "FitTrack fonctionne normalement sans.",
+                    "Repfuel fonctionne normalement sans.",
             )
 
             HealthConnectAvailability.UPDATE_REQUIRED -> Column(
@@ -103,7 +103,7 @@ fun HealthConnectScreen(
                 if (!state.permissionsGranted) {
                     InfoCard(
                         title = "Autorisations à accorder",
-                        body = "FitTrack écrit les séances, les calories brûlées et la " +
+                        body = "Repfuel écrit les séances, les calories brûlées et la " +
                             "nutrition, et lit uniquement le poids. Chaque autorisation " +
                             "reste révocable depuis Health Connect.",
                     )
@@ -152,7 +152,7 @@ fun HealthConnectScreen(
             style = MaterialTheme.typography.bodySmall,
         )
         Text(
-            text = "FitTrack ne connaît que le jour d'une séance, jamais son heure. Les " +
+            text = "Repfuel ne connaît que le jour d'une séance, jamais son heure. Les " +
                 "séances sont donc placées en fin d'après-midi et les repas à l'heure " +
                 "habituelle de leur catégorie — en reculant ce qu'il faut pour qu'un " +
                 "enregistrement du jour ne tombe jamais dans le futur, ce que Health " +
@@ -208,7 +208,7 @@ private fun ResultCard(result: SyncResult, onUseWeight: (Double) -> Unit) {
 
         SyncResult.PermissionsMissing -> InfoCard(
             title = "Autorisations manquantes",
-            body = "Health Connect a refusé l'accès. Vérifie les autorisations accordées à FitTrack.",
+            body = "Health Connect a refusé l'accès. Vérifie les autorisations accordées à Repfuel.",
         )
 
         SyncResult.Unavailable -> InfoCard(

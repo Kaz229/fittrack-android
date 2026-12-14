@@ -3,6 +3,11 @@
 Numérotation `MAJEUR.MINEUR.CORRECTIF`. Le numéro vit dans `app/build.gradle.kts`
 (`versionName`), et `versionCode` s'incrémente de un à chaque version publiée.
 
+## 1.4.0 (2026-12-15)
+
+### Nouveautés
+- **FitTrack devient Repfuel** : « reps » pour l'entraînement, « fuel » pour ce qu'on mange. Nouveau nom, nouvelle icône, même app : l'identifiant interne ne change pas, la mise à jour garde toutes les données, et la sauvegarde Kazis continue de fonctionner sans rien régler.
+
 ## 1.3.0 (2026-12-14)
 
 ### Nouveautés

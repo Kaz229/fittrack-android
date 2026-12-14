@@ -1,6 +1,9 @@
-# FitTrack
+# Repfuel
 
-**Version 1.2.0** — les nouveautés de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
+**Version 1.4.0** — les nouveautés de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
+
+> Anciennement **FitTrack**. Le nom change, pas l'app : l'identifiant interne
+> (`com.kaz229.fittrack`) reste le même, donc la mise à jour garde toutes tes données.
 
 Application Android pour **suivre ses séances de salle** et **tracker ses calories et ses macros**.
 Pas de compte, pas de serveur, pas de publicité : tout est stocké sur le téléphone.
@@ -85,7 +88,7 @@ corde à sauter 11,0 · rameur 7,0…). C'est une estimation, pas une mesure mé
 | Build | Gradle 8.11 + AGP 8.7, `minSdk 26`, `targetSdk 35` |
 
 Architecture : `data` (entités Room, DAO, catalogue, repository) → `ui` (ViewModel exposant des
-`StateFlow`) → écrans Compose sans état. Le `FitTrackRepository` est la seule porte d'entrée vers
+`StateFlow`) → écrans Compose sans état. Le `RepfuelRepository` est la seule porte d'entrée vers
 les données : c'est le seul fichier à changer le jour où le stockage évolue.
 
 ## Démarrer
@@ -93,8 +96,8 @@ les données : c'est le seul fichier à changer le jour où le stockage évolue.
 Prérequis : [Android Studio](https://developer.android.com/studio) (version récente) et un JDK 17.
 
 ```bash
-git clone https://github.com/Kaz229/fittrack-android.git
-cd fittrack-android
+git clone https://github.com/Kaz229/repfuel-android.git
+cd repfuel-android
 ./gradlew assembleDebug              # génère app/build/outputs/apk/debug/app-debug.apk
 ./gradlew testDebugUnitTest          # tests unitaires (calculs, parsing des réponses OFF)
 ./gradlew connectedDebugAndroidTest  # tests sur appareil : journal alimentaire de bout en bout
@@ -107,7 +110,7 @@ Dans Android Studio : `File > Open`, sélectionner le dossier, puis **Run** sur 
 téléphone en mode développeur.
 
 L'APK de debug est aussi produit par la CI GitHub Actions à chaque push
-(onglet *Actions* → artefact `fittrack-debug-apk`).
+(onglet *Actions* → artefact `repfuel-debug-apk`).
 
 ## Structure
 
@@ -131,12 +134,12 @@ app/src/main/
     │   │   ├── PaceAnalysis.kt    # enregistrement, allure, kilomètres, calories ACSM (Kotlin pur)
     │   │   └── TreadmillBle.kt    # liaison Bluetooth : recherche, connexion, file GATT
     │   ├── Daos.kt                # requêtes Room
-    │   ├── FitTrackDatabase.kt
+    │   ├── RepfuelDatabase.kt
     │   ├── UserPreferences.kt     # poids + objectif (DataStore)
-    │   └── FitTrackRepository.kt  # toute la logique métier
+    │   └── RepfuelRepository.kt  # toute la logique métier
     └── ui/
-        ├── FitTrackApp.kt         # navigation et onglets
-        ├── FitTrackViewModel.kt
+        ├── RepfuelApp.kt         # navigation et onglets
+        ├── RepfuelViewModel.kt
         ├── TreadmillViewModel.kt  # séance sur tapis : enregistrement et pilotage
         ├── Format.kt              # affichage des poids, volumes et dates
         ├── theme/Theme.kt

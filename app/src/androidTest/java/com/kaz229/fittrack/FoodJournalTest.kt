@@ -5,8 +5,8 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kaz229.fittrack.data.ExerciseCatalog
-import com.kaz229.fittrack.data.FitTrackDatabase
-import com.kaz229.fittrack.data.FitTrackRepository
+import com.kaz229.fittrack.data.RepfuelDatabase
+import com.kaz229.fittrack.data.RepfuelRepository
 import com.kaz229.fittrack.data.FoodLookup
 import com.kaz229.fittrack.data.MealType
 import com.kaz229.fittrack.data.OpenFoodFactsClient
@@ -36,8 +36,8 @@ import java.time.LocalDate
 @RunWith(AndroidJUnit4::class)
 class FoodJournalTest {
 
-    private lateinit var db: FitTrackDatabase
-    private lateinit var repository: FitTrackRepository
+    private lateinit var db: RepfuelDatabase
+    private lateinit var repository: RepfuelRepository
     private val today = LocalDate.of(2026, 8, 20)
 
     /** Nutella : produit stable et très complété, bon témoin pour l'API. */
@@ -54,8 +54,8 @@ class FoodJournalTest {
     @Before
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        db = Room.inMemoryDatabaseBuilder(context, FitTrackDatabase::class.java).build()
-        repository = FitTrackRepository(
+        db = Room.inMemoryDatabaseBuilder(context, RepfuelDatabase::class.java).build()
+        repository = RepfuelRepository(
             sessionDao = db.sessionDao(),
             exerciseSetDao = db.exerciseSetDao(),
             mealDao = db.mealDao(),

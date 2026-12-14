@@ -6,8 +6,8 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kaz229.fittrack.data.ExerciseCatalog
-import com.kaz229.fittrack.data.FitTrackDatabase
-import com.kaz229.fittrack.data.FitTrackRepository
+import com.kaz229.fittrack.data.RepfuelDatabase
+import com.kaz229.fittrack.data.RepfuelRepository
 import com.kaz229.fittrack.data.KazisClient
 import com.kaz229.fittrack.data.KazisFetch
 import com.kaz229.fittrack.data.KazisSettings
@@ -33,8 +33,8 @@ import java.time.LocalDate
 @RunWith(AndroidJUnit4::class)
 class KazisFetchTest {
 
-    private lateinit var db: FitTrackDatabase
-    private lateinit var repository: FitTrackRepository
+    private lateinit var db: RepfuelDatabase
+    private lateinit var repository: RepfuelRepository
     private lateinit var preferences: UserPreferences
     private val today: LocalDate = LocalDate.now()
 
@@ -44,9 +44,9 @@ class KazisFetchTest {
     @Before
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        db = Room.inMemoryDatabaseBuilder(context, FitTrackDatabase::class.java).build()
+        db = Room.inMemoryDatabaseBuilder(context, RepfuelDatabase::class.java).build()
         preferences = UserPreferences(context)
-        repository = FitTrackRepository(
+        repository = RepfuelRepository(
             sessionDao = db.sessionDao(),
             exerciseSetDao = db.exerciseSetDao(),
             mealDao = db.mealDao(),

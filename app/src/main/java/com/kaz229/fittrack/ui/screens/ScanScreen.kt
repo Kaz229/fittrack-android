@@ -108,7 +108,7 @@ fun ScanScreen(
                 "Sans la caméra, impossible de lire un code-barres. Tu peux autoriser " +
                     "l'accès dans les réglages Android, ou saisir l'aliment à la main."
             } else {
-                "FitTrack a besoin de la caméra pour lire le code-barres des produits."
+                "Repfuel a besoin de la caméra pour lire le code-barres des produits."
             },
             actionLabel = "Entrer le code-barres",
             onAction = { showManualEntry = true },

@@ -26,7 +26,7 @@ sealed interface FoodLookup {
  *
  * L'API est publique et sans authentification, mais impose un User-Agent identifiant
  * l'application et limite les lectures à 15 requêtes par minute et par IP — d'où le
- * cache local en amont (voir [FitTrackRepository.lookupFood]). Un seul appel HTTP,
+ * cache local en amont (voir [RepfuelRepository.lookupFood]). Un seul appel HTTP,
  * donc `HttpURLConnection` suffit : pas de client HTTP tiers à embarquer.
  *
  * Seul le code-barres quitte le téléphone. Aucune donnée de séance, de repas ou de
@@ -94,7 +94,7 @@ class OpenFoodFactsClient(private val baseUrl: String = BASE_URL) {
         private const val FIELDS = "code,product_name,product_name_fr,brands,serving_size,nutriments"
 
         /** Format imposé par la politique d'usage d'OFF : nom, version, contact. */
-        private const val USER_AGENT = "FitTrack/0.1.0 (github.com/Kaz229/fittrack-android)"
+        private const val USER_AGENT = "Repfuel/1.4.0 (github.com/Kaz229/repfuel-android)"
 
         /**
          * Transforme une réponse `/api/v2/product` en [FoodProduct].
