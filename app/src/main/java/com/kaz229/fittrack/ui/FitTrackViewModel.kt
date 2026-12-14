@@ -25,7 +25,9 @@ import com.kaz229.fittrack.data.NeedsProfile
 import com.kaz229.fittrack.data.computeNeeds
 import com.kaz229.fittrack.data.Meal
 import com.kaz229.fittrack.data.MealType
+import com.kaz229.fittrack.data.RestTimer
 import com.kaz229.fittrack.data.Session
+import com.kaz229.fittrack.data.WeekVolume
 import com.kaz229.fittrack.data.ThemeChoice
 import com.kaz229.fittrack.data.SyncResult
 import com.kaz229.fittrack.data.UserProfile
@@ -207,13 +209,50 @@ class FitTrackViewModel(application: Application) : AndroidViewModel(application
 
     fun addSet(exerciseId: String, reps: Int, weightKg: Double) = viewModelScope.launch {
         openSessionId.value?.let { repository.addSet(it, exerciseId, reps, weightKg) }
+        // Une série posée, le repos commence
+        setRest(RestTimer.start(restSeconds.value, System.currentTimeMillis()))
     }
 
     fun deleteSet(set: ExerciseSet) = viewModelScope.launch { repository.deleteSet(set) }
 
     fun finishGymSession(durationMinutes: Int, note: String) = viewModelScope.launch {
         openSessionId.value?.let { repository.finishGymSession(it, durationMinutes, note) }
+        skipRest()
     }
+
+    // --- Repos entre deux séries ---------------------------------------------
+
+    private val _restTimer = MutableStateFlow<RestTimer?>(null)
+    val restTimer: StateFlow<RestTimer?> = _restTimer
+
+    private val restSeconds: StateFlow<Int> = repository.restSeconds
+        .stateIn(viewModelScope, SharingStarted.Eagerly, RestTimer.DEFAULT_SECONDS)
+
+    private fun setRest(timer: RestTimer?) {
+        _restTimer.value = timer
+        repository.scheduleRestAlarm(timer)
+    }
+
+    /** ±15 s. La durée ainsi réglée devient celle des repos suivants. */
+    fun adjustRest(deltaSeconds: Int) {
+        val current = _restTimer.value ?: return
+        val adjusted = current.adjusted(deltaSeconds, System.currentTimeMillis())
+        setRest(adjusted)
+        adjusted?.let { timer -> viewModelScope.launch { repository.setRestSeconds(timer.totalSeconds) } }
+    }
+
+    fun skipRest() = setRest(null)
+
+    /**
+     * Le décompte affiché est arrivé à zéro. On n'annule pas l'alarme : c'est elle qui
+     * fait vibrer, et elle peut partir quelques millisecondes après l'écran.
+     */
+    fun onRestOver() { _restTimer.value = null }
+
+    // --- Progression ---------------------------------------------------------
+
+    val weeklyVolume: StateFlow<List<WeekVolume>> = repository.weeklyVolume(today, weeks = 12)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // --- Scan d'un code-barres alimentaire -----------------------------------
 

@@ -72,6 +72,7 @@ class UserPreferences(private val context: Context) {
     private val bodyGoalKey = stringPreferencesKey("body_goal")
     private val weeklyLossKey = doublePreferencesKey("weekly_loss_kg")
     private val lastBackupKey = longPreferencesKey("last_kazis_backup_epoch_second")
+    private val restSecondsKey = intPreferencesKey("rest_seconds")
 
     val profile: Flow<UserProfile> = context.dataStore.data.map { prefs ->
         UserProfile(
@@ -157,6 +158,17 @@ class UserPreferences(private val context: Context) {
             it[runIntensityKey] = value.runIntensity.id
             it[bodyGoalKey] = value.goal.id
             it[weeklyLossKey] = value.weeklyLossKg
+        }
+    }
+
+    /** Durée du repos entre deux séries : la dernière réglée sert de point de départ. */
+    val restSeconds: Flow<Int> = context.dataStore.data.map {
+        it[restSecondsKey] ?: RestTimer.DEFAULT_SECONDS
+    }
+
+    suspend fun setRestSeconds(seconds: Int) {
+        context.dataStore.edit {
+            it[restSecondsKey] = seconds.coerceIn(RestTimer.MIN_SECONDS, RestTimer.MAX_SECONDS)
         }
     }
 

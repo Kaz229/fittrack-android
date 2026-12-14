@@ -1,10 +1,12 @@
 package com.kaz229.fittrack.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.kaz229.fittrack.data.Exercise
 import com.kaz229.fittrack.data.ExerciseBlock
 import com.kaz229.fittrack.data.ExerciseSet
+import com.kaz229.fittrack.data.RestTimer
 import com.kaz229.fittrack.data.Session
 import com.kaz229.fittrack.ui.CatalogState
 import com.kaz229.fittrack.ui.formatDay
@@ -58,6 +61,10 @@ fun SessionDetailScreen(
     onAddSet: (exerciseId: String, reps: Int, weightKg: Double) -> Unit,
     onDeleteSet: (ExerciseSet) -> Unit,
     onFinish: (durationMinutes: Int, note: String) -> Unit,
+    restTimer: RestTimer?,
+    onAdjustRest: (deltaSeconds: Int) -> Unit,
+    onSkipRest: () -> Unit,
+    onRestOver: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (session == null) {
@@ -73,68 +80,88 @@ fun SessionDetailScreen(
     val totalVolume = blocks.sumOf { it.volume }
     val totalSets = blocks.sumOf { it.sets.size }
 
-    LazyColumn(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                ),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    SessionStat("Date", formatDay(session.epochDay))
-                    SessionStat("Séries", totalSets.toString())
-                    SessionStat("Volume", formatVolume(totalVolume))
-                }
-            }
-        }
-
-        items(blocks, key = { it.exerciseId }) { block ->
-            ExerciseBlockCard(
-                block = block,
-                exercise = exercisesById[block.exerciseId],
-                onAddSet = { exercisesById[block.exerciseId]?.let { setDialogFor = it } },
-                onDeleteSet = onDeleteSet,
-            )
-        }
-
-        item {
-            OutlinedButton(
-                onClick = { pickerOpen = true },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = null)
-                Text("  Ajouter un exercice")
-            }
-        }
-
-        if (!session.finished) {
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth(),
+            // En bas, la place du chronomètre : il ne doit masquer aucun bouton
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                top = 16.dp,
+                end = 16.dp,
+                bottom = if (restTimer != null) 170.dp else 16.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             item {
-                Button(
-                    onClick = { finishDialogOpen = true },
-                    enabled = totalSets > 0,
+                Card(
                     modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    ),
                 ) {
-                    Text("Terminer la séance")
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        SessionStat("Date", formatDay(session.epochDay))
+                        SessionStat("Séries", totalSets.toString())
+                        SessionStat("Volume", formatVolume(totalVolume))
+                    }
                 }
             }
-        } else {
-            item {
-                Text(
-                    text = "Séance terminée : ${session.durationMinutes} min · " +
-                        "${session.caloriesBurned} kcal",
-                    style = MaterialTheme.typography.bodyMedium,
+
+            items(blocks, key = { it.exerciseId }) { block ->
+                ExerciseBlockCard(
+                    block = block,
+                    exercise = exercisesById[block.exerciseId],
+                    onAddSet = { exercisesById[block.exerciseId]?.let { setDialogFor = it } },
+                    onDeleteSet = onDeleteSet,
                 )
             }
+
+            item {
+                OutlinedButton(
+                    onClick = { pickerOpen = true },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = null)
+                    Text("  Ajouter un exercice")
+                }
+            }
+
+            if (!session.finished) {
+                item {
+                    Button(
+                        onClick = { finishDialogOpen = true },
+                        enabled = totalSets > 0,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Terminer la séance")
+                    }
+                }
+            } else {
+                item {
+                    Text(
+                        text = "Séance terminée : ${session.durationMinutes} min · " +
+                            "${session.caloriesBurned} kcal",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        }
+
+        restTimer?.let { timer ->
+            RestTimerBar(
+                timer = timer,
+                onAdjust = onAdjustRest,
+                onSkip = onSkipRest,
+                onOver = onRestOver,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(12.dp),
+            )
         }
     }
 

@@ -3,6 +3,13 @@
 Numérotation `MAJEUR.MINEUR.CORRECTIF`. Le numéro vit dans `app/build.gradle.kts`
 (`versionName`), et `versionCode` s'incrémente de un à chaque version publiée.
 
+## 1.2.0 (2026-12-14)
+
+### Nouveautés
+- **Chronomètre de repos** : il démarre à chaque série ajoutée, collé en bas de la séance. ±15 s ou « Passer » ; la durée réglée devient celle des repos suivants (90 s au départ). Le décompte s'affiche aussi dans les notifications, et le téléphone **vibre à la fin même écran éteint**.
+- **Courbe de progression** sur la fiche de chaque exercice : la meilleure valeur de chaque séance, en charge max ou en 1RM estimé (formule d'Epley), avec le gain depuis la première séance.
+- **Volume par semaine** en tête des séances, sur 12 semaines, comparé à la moyenne des semaines d'avant. Tant que la semaine en cours est vide, la carte parle de la précédente.
+
 ## 1.1.1 (2026-11-02)
 
 ### Corrections

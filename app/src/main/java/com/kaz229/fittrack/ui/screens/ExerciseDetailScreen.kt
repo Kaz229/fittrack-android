@@ -85,6 +85,10 @@ fun ExerciseDetailScreen(detail: ExerciseDetail?, modifier: Modifier = Modifier)
             }
         }
 
+        if (detail.history.any { it.weightKg > 0 }) {
+            item(key = "progression") { ExerciseProgressCard(history = detail.history) }
+        }
+
         item {
             Text(
                 text = "Consignes",
