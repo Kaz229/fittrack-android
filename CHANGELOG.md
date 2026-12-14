@@ -3,7 +3,7 @@
 Numérotation `MAJEUR.MINEUR.CORRECTIF`. Le numéro vit dans `app/build.gradle.kts`
 (`versionName`), et `versionCode` s'incrémente de un à chaque version publiée.
 
-## Non publié
+## 1.2.0 (2026-12-01)
 
 ### Nouveautés
 - **Historique des repas** : l'onglet Repas remonte les jours passés (flèches ‹ ›, ou calendrier en touchant la date). Le journal, les calories et les macros s'affichent pour le jour choisi.
@@ -13,6 +13,9 @@ Numérotation `MAJEUR.MINEUR.CORRECTIF`. Le numéro vit dans `app/build.gradle.k
 - **Pilotage du tapis** depuis l'app : marche, pause, arrêt, vitesse (± 0,5 km/h et raccourcis 4 · 6 · 8 · 10) et inclinaison. Chaque consigne est bornée à ce que le tapis déclare accepter.
 - Calories d'une séance sur tapis calculées d'après la vitesse et l'inclinaison réelles (équations ACSM), et non plus un MET fixe.
 - Écran de diagnostic : les trames brutes reçues du tapis, à copier.
+
+### Corrections
+- L'icône de l'onglet Exercices se retourne dans les langues écrites de droite à gauche, et la compilation ne remonte plus d'avertissement (merci à Doomguy-BFG9000, #15).
 
 ## 1.1.1 (2026-11-02)
 
