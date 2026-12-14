@@ -122,6 +122,8 @@ fun FitTrackApp(viewModel: FitTrackViewModel = viewModel()) {
     val volumeToday by viewModel.todayVolume.collectAsStateWithLifecycle()
     val setCountToday by viewModel.todaySetCount.collectAsStateWithLifecycle()
     val sessions by viewModel.sessions.collectAsStateWithLifecycle()
+    val restTimer by viewModel.restTimer.collectAsStateWithLifecycle()
+    val weeklyVolume by viewModel.weeklyVolume.collectAsStateWithLifecycle()
     val meals by viewModel.dayMeals.collectAsStateWithLifecycle()
     val mealsMacros by viewModel.dayMacros.collectAsStateWithLifecycle()
     val mealsDay by viewModel.mealsDay.collectAsStateWithLifecycle()
@@ -277,6 +279,7 @@ fun FitTrackApp(viewModel: FitTrackViewModel = viewModel()) {
             composable(Tab.SESSIONS.route) {
                 SessionsScreen(
                     sessions = sessions,
+                    weeklyVolume = weeklyVolume,
                     onOpen = { session ->
                         viewModel.openSession(session.id)
                         navController.navigate(SESSION_DETAIL)
@@ -385,6 +388,10 @@ fun FitTrackApp(viewModel: FitTrackViewModel = viewModel()) {
                         viewModel.finishGymSession(duration, note)
                         navController.popBackStack()
                     },
+                    restTimer = restTimer,
+                    onAdjustRest = viewModel::adjustRest,
+                    onSkipRest = viewModel::skipRest,
+                    onRestOver = viewModel::onRestOver,
                 )
             }
             composable(TREADMILL) {

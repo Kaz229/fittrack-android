@@ -83,6 +83,13 @@ interface ExerciseSetDao {
     )
     fun observeBestSet(exerciseId: String): Flow<ExerciseSet?>
 
+    /** Volume soulevé jour par jour depuis [fromDay], pour le graphique des semaines. */
+    @Query(
+        "SELECT epochDay, COALESCE(SUM(reps * weightKg), 0.0) AS volume FROM exercise_sets " +
+            "WHERE epochDay >= :fromDay GROUP BY epochDay",
+    )
+    fun observeDailyVolumes(fromDay: Long): Flow<List<DayVolume>>
+
     /** Volume soulevé (répétitions × kilos) sur une journée. */
     @Query("SELECT COALESCE(SUM(reps * weightKg), 0.0) FROM exercise_sets WHERE epochDay = :epochDay")
     fun observeVolumeForDay(epochDay: Long): Flow<Double>

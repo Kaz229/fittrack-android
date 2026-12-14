@@ -8,6 +8,16 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Rappel quand une séance reste ouverte sans qu'on y ajoute rien. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!--
+      Fin du repos entre deux séries : une alarme à la seconde, qui fait vibrer le
+      téléphone même écran éteint. USE_EXACT_ALARM suffit à partir d'Android 13 ; l'app
+      n'étant pas distribuée sur le Play Store, sa restriction ne s'applique pas.
+    -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!--
       Tapis connecté (Bluetooth FTMS) : lire les mesures du tapis et lui envoyer des
@@ -86,6 +96,10 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".data.RestAlarmReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

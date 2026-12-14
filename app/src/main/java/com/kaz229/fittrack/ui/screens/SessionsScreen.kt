@@ -29,11 +29,13 @@ import androidx.compose.ui.unit.dp
 import com.kaz229.fittrack.data.Activities
 import com.kaz229.fittrack.data.Session
 import com.kaz229.fittrack.data.SessionKind
+import com.kaz229.fittrack.data.WeekVolume
 import com.kaz229.fittrack.ui.formatDay
 
 @Composable
 fun SessionsScreen(
     sessions: List<Session>,
+    weeklyVolume: List<WeekVolume>,
     onOpen: (Session) -> Unit,
     onDelete: (Session) -> Unit,
     modifier: Modifier = Modifier,
@@ -59,6 +61,8 @@ fun SessionsScreen(
                 Text(text = "Séances", style = MaterialTheme.typography.headlineMedium)
             }
         }
+
+        item(key = "volume") { WeeklyVolumeCard(weeks = weeklyVolume) }
 
         live?.let { session ->
             item(key = "live") { LiveCard(session, onOpen = { onOpen(session) }) }

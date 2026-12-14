@@ -33,6 +33,16 @@ class FitTrackRepository(
 
     val theme: Flow<ThemeChoice> = userPreferences.theme
 
+    val restSeconds: Flow<Int> = userPreferences.restSeconds
+
+    suspend fun setRestSeconds(seconds: Int) = userPreferences.setRestSeconds(seconds)
+
+    /** Lance ou relance l'alarme de fin de repos ; null l'annule. */
+    fun scheduleRestAlarm(timer: RestTimer?) {
+        val ctx = context ?: return
+        if (timer == null) RestAlarm.cancel(ctx) else RestAlarm.schedule(ctx, timer)
+    }
+
     val needsProfile: Flow<NeedsProfile> = userPreferences.needsProfile
 
     suspend fun setNeedsProfile(value: NeedsProfile) = userPreferences.setNeedsProfile(value)
@@ -210,6 +220,13 @@ class FitTrackRepository(
 
     fun exerciseBestSet(exerciseId: String): Flow<ExerciseSet?> =
         exerciseSetDao.observeBestSet(exerciseId)
+
+    /** Volume soulevé par semaine, semaines vides comprises. */
+    fun weeklyVolume(today: LocalDate, weeks: Int): Flow<List<WeekVolume>> {
+        val from = Progress.mondayOf(today).minusWeeks((weeks - 1).toLong()).toEpochDay()
+        return exerciseSetDao.observeDailyVolumes(from)
+            .map { days -> Progress.weeklyVolume(days, today, weeks) }
+    }
 
     fun volumeForDay(date: LocalDate): Flow<Double> =
         exerciseSetDao.observeVolumeForDay(date.toEpochDay())
