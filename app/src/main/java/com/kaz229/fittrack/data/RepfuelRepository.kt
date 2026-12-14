@@ -35,6 +35,14 @@ class RepfuelRepository(
 
     val restSeconds: Flow<Int> = userPreferences.restSeconds
 
+    val catalogLayout: Flow<CatalogLayout> = userPreferences.catalogLayout
+
+    suspend fun setCatalogLayout(layout: CatalogLayout) = userPreferences.setCatalogLayout(layout)
+
+    /** Combien de séances ont vu passer chaque exercice. */
+    fun exerciseUsage(): Flow<Map<String, Int>> =
+        exerciseSetDao.observeUsage().map { rows -> rows.associate { it.exerciseId to it.sessions } }
+
     suspend fun setRestSeconds(seconds: Int) = userPreferences.setRestSeconds(seconds)
 
     /** Lance ou relance l'alarme de fin de repos ; null l'annule. */

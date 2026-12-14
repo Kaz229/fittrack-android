@@ -42,6 +42,16 @@ enum class ThemeChoice(val id: String, val label: String) {
     }
 }
 
+/** Disposition du catalogue d'exercices. */
+enum class CatalogLayout(val id: String) {
+    GRID("grille"),
+    LIST("liste");
+
+    companion object {
+        fun byId(id: String?): CatalogLayout = entries.firstOrNull { it.id == id } ?: GRID
+    }
+}
+
 /** Coordonnées du serveur Kazis. Vides tant que l'utilisateur ne les a pas saisies. */
 data class KazisSettings(val url: String = "", val token: String = "") {
     val configured: Boolean get() = url.isNotBlank() && token.isNotBlank()
@@ -73,6 +83,7 @@ class UserPreferences(private val context: Context) {
     private val weeklyLossKey = doublePreferencesKey("weekly_loss_kg")
     private val lastBackupKey = longPreferencesKey("last_kazis_backup_epoch_second")
     private val restSecondsKey = intPreferencesKey("rest_seconds")
+    private val catalogLayoutKey = stringPreferencesKey("catalog_layout")
 
     val profile: Flow<UserProfile> = context.dataStore.data.map { prefs ->
         UserProfile(
@@ -170,6 +181,15 @@ class UserPreferences(private val context: Context) {
         context.dataStore.edit {
             it[restSecondsKey] = seconds.coerceIn(RestTimer.MIN_SECONDS, RestTimer.MAX_SECONDS)
         }
+    }
+
+    /** Affichage du catalogue d'exercices, en grille (par défaut) ou en liste. */
+    val catalogLayout: Flow<CatalogLayout> = context.dataStore.data.map {
+        CatalogLayout.byId(it[catalogLayoutKey])
+    }
+
+    suspend fun setCatalogLayout(layout: CatalogLayout) {
+        context.dataStore.edit { it[catalogLayoutKey] = layout.id }
     }
 
     suspend fun setTheme(choice: ThemeChoice) {

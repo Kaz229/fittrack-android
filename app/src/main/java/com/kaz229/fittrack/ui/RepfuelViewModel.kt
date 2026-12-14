@@ -25,6 +25,7 @@ import com.kaz229.fittrack.data.NeedsProfile
 import com.kaz229.fittrack.data.computeNeeds
 import com.kaz229.fittrack.data.Meal
 import com.kaz229.fittrack.data.MealType
+import com.kaz229.fittrack.data.CatalogLayout
 import com.kaz229.fittrack.data.RestTimer
 import com.kaz229.fittrack.data.Session
 import com.kaz229.fittrack.data.WeekVolume
@@ -61,6 +62,9 @@ data class CatalogState(
     val bodyPart: String? = null,
     val equipment: String? = null,
     val loading: Boolean = true,
+    /** Nombre de séances par exercice déjà pratiqué. */
+    val usage: Map<String, Int> = emptyMap(),
+    val layout: CatalogLayout = CatalogLayout.GRID,
 )
 
 /** Ce que l'écran de recherche d'aliments affiche. */
@@ -142,14 +146,25 @@ class RepfuelViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /** Filtrer 1324 exercices à chaque lettre se fait hors du fil principal, pour ne pas figer la saisie. */
+    private val usage = repository.exerciseUsage()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    private val catalogLayout = repository.catalogLayout
+        .stateIn(viewModelScope, SharingStarted.Eagerly, CatalogLayout.GRID)
+
     private val filteredExercises = combine(
         allExercises,
         query,
         bodyPartFilter,
         equipmentFilter,
-    ) { exercises, text, bodyPart, equipment ->
-        ExerciseCatalog.filter(exercises, text, bodyPart, equipment)
+        usage,
+    ) { exercises, text, bodyPart, equipment, counts ->
+        ExerciseCatalog.rank(ExerciseCatalog.filter(exercises, text, bodyPart, equipment), counts)
     }.flowOn(Dispatchers.Default)
+
+    private val catalogExtras = combine(filteredExercises, usage, catalogLayout) { list, counts, layout ->
+        Triple(list, counts, layout)
+    }
 
     // Le texte saisi vient directement de [query], jamais du résultat filtré : sinon le
     // champ attendrait le filtrage et le curseur sauterait.
@@ -158,10 +173,12 @@ class RepfuelViewModel(application: Application) : AndroidViewModel(application)
         query,
         bodyPartFilter,
         equipmentFilter,
-        filteredExercises,
-    ) { exercises, text, bodyPart, equipment, filtered ->
+        catalogExtras,
+    ) { exercises, text, bodyPart, equipment, (filtered, counts, layout) ->
         CatalogState(
             exercises = filtered,
+            usage = counts,
+            layout = layout,
             bodyParts = exercises.map { it.bodyPart }.distinct().sortedBy(Labels::bodyPart),
             equipments = exercises.map { it.equipment }.distinct().sortedBy(Labels::equipment),
             query = text,
@@ -175,6 +192,10 @@ class RepfuelViewModel(application: Application) : AndroidViewModel(application)
     val exercisesById: StateFlow<Map<String, Exercise>> = allExercises
         .map { list -> list.associateBy { it.id } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    fun setCatalogLayout(layout: CatalogLayout) = viewModelScope.launch {
+        repository.setCatalogLayout(layout)
+    }
 
     fun onQueryChange(value: String) { query.value = value }
 

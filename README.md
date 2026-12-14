@@ -1,6 +1,6 @@
 # Repfuel
 
-**Version 1.5.0** — les nouveautés de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
+**Version 1.6.0** — les nouveautés de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
 
 > Anciennement **FitTrack**. Le nom change, pas l'app : l'identifiant interne
 > (`com.kaz229.fittrack`) reste le même, donc la mise à jour garde toutes tes données.

@@ -83,6 +83,17 @@ class ExerciseCatalog private constructor(private val context: Context) {
             }
         }
 
+        /**
+         * Ordre d'affichage : d'abord ce que l'utilisateur fait le plus souvent, puis les
+         * exercices qui ont une photo, enfin le reste. À égalité, l'ordre du catalogue
+         * (alphabétique) est conservé : le tri est stable.
+         */
+        fun rank(exercises: List<Exercise>, usage: Map<String, Int>): List<Exercise> =
+            exercises.sortedWith(
+                compareByDescending<Exercise> { usage[it.id] ?: 0 }
+                    .thenByDescending { it.photo != null },
+            )
+
         /** Minuscules sans accents, pour que « épaules » trouve « epaules ». */
         fun normalize(value: String): String =
             Normalizer.normalize(value.lowercase(), Normalizer.Form.NFD)

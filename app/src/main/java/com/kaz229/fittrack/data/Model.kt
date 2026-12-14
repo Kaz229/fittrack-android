@@ -105,6 +105,9 @@ data class DailySummary(
     val net: Int get() = caloriesIn - caloriesOut
 }
 
+/** Nombre de séances où un exercice a été fait, pour remonter les habituels en tête. */
+data class ExerciseUsage(val exerciseId: String, val sessions: Int)
+
 /** Ligne agrégée « un jour, un total » renvoyée par les requêtes GROUP BY. */
 data class DayTotal(
     val epochDay: Long,
