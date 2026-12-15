@@ -85,6 +85,17 @@ class ExerciseCatalogTest {
         assertEquals(600.0, set.volume, 0.001)
     }
 
+    @Test
+    fun `most used come first, then those with a photo, catalog order otherwise`() {
+        fun ex(id: String, photo: String? = null) =
+            exercise(id, id, "chest", "barbell", "pectorals").copy(photo = photo)
+        val ranked = ExerciseCatalog.rank(
+            listOf(ex("a"), ex("b", photo = "b"), ex("c"), ex("d", photo = "d"), ex("e")),
+            usage = mapOf("e" to 5, "c" to 2),
+        )
+        assertEquals(listOf("e", "c", "b", "d", "a"), ranked.map { it.id })
+    }
+
     private fun exercise(
         id: String,
         name: String,

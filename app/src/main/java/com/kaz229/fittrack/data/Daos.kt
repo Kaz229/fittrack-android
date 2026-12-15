@@ -83,6 +83,13 @@ interface ExerciseSetDao {
     )
     fun observeBestSet(exerciseId: String): Flow<ExerciseSet?>
 
+    /** Pour chaque exercice déjà fait, le nombre de séances qui l'ont vu passer. */
+    @Query(
+        "SELECT exerciseId, COUNT(DISTINCT sessionId) AS sessions FROM exercise_sets " +
+            "GROUP BY exerciseId",
+    )
+    fun observeUsage(): Flow<List<ExerciseUsage>>
+
     /** Volume soulevé jour par jour depuis [fromDay], pour le graphique des semaines. */
     @Query(
         "SELECT epochDay, COALESCE(SUM(reps * weightKg), 0.0) AS volume FROM exercise_sets " +

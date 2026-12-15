@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.kaz229.fittrack.data.CatalogLayout
 import com.kaz229.fittrack.data.Exercise
 import com.kaz229.fittrack.data.ExerciseBlock
 import com.kaz229.fittrack.data.ExerciseSet
@@ -67,6 +68,7 @@ fun SessionDetailScreen(
     onAdjustRest: (deltaSeconds: Int) -> Unit = {},
     onSkipRest: () -> Unit = {},
     onRestOver: () -> Unit = {},
+    onCatalogLayoutChange: (CatalogLayout) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (session == null) {
@@ -208,6 +210,7 @@ fun SessionDetailScreen(
                     onQueryChange = onQueryChange,
                     onBodyPartFilter = onBodyPartFilter,
                     onEquipmentFilter = onEquipmentFilter,
+                    onLayoutChange = onCatalogLayoutChange,
                     onSelect = { exercise ->
                         pickerOpen = false
                         setDialogFor = exercise

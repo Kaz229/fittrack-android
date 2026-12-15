@@ -3,6 +3,14 @@
 Numérotation `MAJEUR.MINEUR.CORRECTIF`. Le numéro vit dans `app/build.gradle.kts`
 (`versionName`), et `versionCode` s'incrémente de un à chaque version publiée.
 
+## 1.6.0 (2026-12-15)
+
+### Nouveautés
+- Le catalogue d'exercices s'affiche **en grille**, photos en grand. Un bouton repasse en liste, et le choix est retenu.
+- **Tes exercices habituels en tête** : les plus pratiqués d'abord, avec le nombre de séances (« 16× »), puis ceux qui ont une photo. Vrai aussi dans le choix d'un exercice pendant une séance.
+- Chaque **partie du corps a sa silhouette** : la zone travaillée ressort en couleur (le dos se reconnaît à sa colonne, le cardio à son cœur). Les exercices sans photo l'affichent à la place.
+- Recherche et filtres défilent avec les exercices, pour laisser la place aux cartes.
+
 ## 1.5.0 (2026-12-15)
 
 ### Nouveautés

@@ -293,6 +293,7 @@ fun RepfuelApp(viewModel: RepfuelViewModel = viewModel()) {
                     onQueryChange = viewModel::onQueryChange,
                     onBodyPartFilter = viewModel::onBodyPartFilter,
                     onEquipmentFilter = viewModel::onEquipmentFilter,
+                    onLayoutChange = viewModel::setCatalogLayout,
                     onSelect = { exercise ->
                         viewModel.selectExercise(exercise.id)
                         navController.navigate(EXERCISE_DETAIL)
@@ -392,6 +393,7 @@ fun RepfuelApp(viewModel: RepfuelViewModel = viewModel()) {
                     onAdjustRest = viewModel::adjustRest,
                     onSkipRest = viewModel::skipRest,
                     onRestOver = viewModel::onRestOver,
+                    onCatalogLayoutChange = viewModel::setCatalogLayout,
                 )
             }
             composable(TREADMILL) {

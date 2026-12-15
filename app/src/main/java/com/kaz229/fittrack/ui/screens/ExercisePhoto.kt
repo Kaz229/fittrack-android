@@ -12,11 +12,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,7 +58,7 @@ private object PhotoCache {
 }
 
 @Composable
-private fun rememberAssetBitmap(path: String?): ImageBitmap? {
+internal fun rememberAssetBitmap(path: String?): ImageBitmap? {
     val context = LocalContext.current
     val bitmap by produceState<ImageBitmap?>(initialValue = null, path) {
         value = path?.let { PhotoCache.load(context, it) }
@@ -68,7 +66,7 @@ private fun rememberAssetBitmap(path: String?): ImageBitmap? {
     return bitmap
 }
 
-/** Vignette carrée de la liste ; sans photo, un pictogramme garde l'alignement. */
+/** Vignette carrée de la liste ; sans photo, la silhouette de la partie travaillée. */
 @Composable
 fun ExerciseThumbnail(exercise: Exercise, size: Dp = 56.dp) {
     val bitmap = rememberAssetBitmap(exercise.photoPaths.firstOrNull())
@@ -87,11 +85,10 @@ fun ExerciseThumbnail(exercise: Exercise, size: Dp = 56.dp) {
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
-            Icon(
-                Icons.Filled.FitnessCenter,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(size / 2.4f),
+            // Sans photo, la silhouette dit au moins quelle partie du corps travaille
+            BodyPartIllustration(
+                bodyPart = exercise.bodyPart,
+                modifier = Modifier.fillMaxSize().padding(size / 10),
             )
         }
     }
