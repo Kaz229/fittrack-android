@@ -10,4 +10,6 @@ captures/
 *.apk
 *.aab
 *.keystore
+# Mots de passe de la clé de signature : jamais dans git
+keystore.properties
 .kotlin/

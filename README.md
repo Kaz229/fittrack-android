@@ -112,6 +112,13 @@ téléphone en mode développeur.
 L'APK de debug est aussi produit par la CI GitHub Actions à chaque push
 (onglet *Actions* → artefact `repfuel-debug-apk`).
 
+### Version à installer sur le téléphone
+
+`./gradlew assembleRelease` produit `app/build/outputs/apk/release/app-release.apk`, signé avec la
+clé personnelle du projet. Cette clé et ses mots de passe vivent à la racine du dépôt, **hors git** ;
+sans eux la version finale n'est pas signée. Toutes les versions doivent porter la même clé, sinon
+Android refuse de les installer par-dessus : en garder une copie à l'abri.
+
 ## Structure
 
 ```
