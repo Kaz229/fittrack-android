@@ -3,6 +3,11 @@
 Numérotation `MAJEUR.MINEUR.CORRECTIF`. Le numéro vit dans `app/build.gradle.kts`
 (`versionName`), et `versionCode` s'incrémente de un à chaque version publiée.
 
+## Non publié
+
+### Nouveautés
+- Les **noms des 1 324 exercices sont en français** (« Tirage vertical à la poulie », « Curl incliné aux haltères »…). Le nom anglais d'origine reste indexé : chercher « pulldown » ou « tirage » trouve le même exercice, avec ou sans accents.
+
 ## 1.6.0 (2026-12-15)
 
 ### Nouveautés

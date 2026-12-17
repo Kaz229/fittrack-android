@@ -39,6 +39,7 @@ class ExerciseCatalog private constructor(private val context: Context) {
                     Exercise(
                         id = item.getString("id"),
                         name = item.getString("name"),
+                        nameEn = item.optString("nameEn").ifEmpty { item.getString("name") },
                         bodyPart = item.getString("bodyPart"),
                         equipment = item.getString("equipment"),
                         target = item.getString("target"),

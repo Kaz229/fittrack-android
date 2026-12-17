@@ -33,6 +33,37 @@ class ExerciseCatalogTest {
     )
     private val catalog = listOf(benchPress, lateralRaise, pullUp)
 
+    private val curl = exercise(
+        id = "0004",
+        name = "Curl à la barre EZ",
+        nameEn = "ez barbell curl",
+        bodyPart = "upper arms",
+        equipment = "ez barbell",
+        target = "biceps",
+    )
+    private val frenchCatalog = catalog + curl
+
+    @Test
+    fun `search matches the french name, with or without accents`() {
+        assertEquals(listOf(curl), ExerciseCatalog.filter(frenchCatalog, query = "à la barre EZ"))
+        assertEquals(listOf(curl), ExerciseCatalog.filter(frenchCatalog, query = "A LA BARRE ez"))
+    }
+
+    @Test
+    fun `search still matches the english name of a translated exercise`() {
+        assertEquals(listOf(curl), ExerciseCatalog.filter(frenchCatalog, query = "ez barbell curl"))
+    }
+
+    @Test
+    fun `every catalogue entry carries a french name and its english original`() {
+        // org.json n'est qu'un bouchon en test JVM : on relève les champs à la main
+        val json = java.io.File("src/main/assets/exercises.json").readText()
+        val names = Regex("\"name\":\"([^\"]+)\"").findAll(json).count()
+        val namesEn = Regex("\"nameEn\":\"([^\"]+)\"").findAll(json).count()
+        assertEquals(1324, names)
+        assertEquals(names, namesEn)
+    }
+
     @Test
     fun `search matches the english name`() {
         val results = ExerciseCatalog.filter(catalog, query = "bench")
@@ -102,9 +133,11 @@ class ExerciseCatalogTest {
         bodyPart: String,
         equipment: String,
         target: String,
+        nameEn: String = name,
     ) = Exercise(
         id = id,
         name = name,
+        nameEn = nameEn,
         bodyPart = bodyPart,
         equipment = equipment,
         target = target,

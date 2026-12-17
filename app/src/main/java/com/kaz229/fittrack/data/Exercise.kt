@@ -3,12 +3,15 @@ package com.kaz229.fittrack.data
 /**
  * Un exercice du catalogue (`assets/exercises.json`, 1324 entrées).
  *
- * Les noms restent en anglais — c'est le vocabulaire courant en salle et celui du
- * jeu de données d'origine. Les consignes, elles, sont en français.
+ * [name] est le nom français affiché ; [nameEn] garde le nom anglais d'origine (celui du
+ * jeu de données, et le vocabulaire courant en salle) pour que la recherche fonctionne
+ * dans les deux langues. Les consignes sont en français.
  */
 data class Exercise(
     val id: String,
     val name: String,
+    /** Nom anglais d'origine ; identique à [name] quand le catalogue n'a pas de traduction. */
+    val nameEn: String,
     val bodyPart: String,
     val equipment: String,
     val target: String,
@@ -30,9 +33,9 @@ data class Exercise(
     val targetLabel: String get() = Labels.muscle(target)
     val secondaryLabels: List<String> get() = secondaryMuscles.map(Labels::muscle)
 
-    /** Texte sur lequel porte la recherche : nom, muscle et matériel, en FR comme en EN. */
+    /** Texte sur lequel porte la recherche : nom (FR et EN), muscle et matériel, en FR comme en EN. */
     val searchIndex: String = listOf(
-        name, target, bodyPart, equipment,
+        name, nameEn, target, bodyPart, equipment,
         Labels.muscle(target), Labels.bodyPart(bodyPart), Labels.equipment(equipment),
     ).joinToString(" ").lowercase()
 

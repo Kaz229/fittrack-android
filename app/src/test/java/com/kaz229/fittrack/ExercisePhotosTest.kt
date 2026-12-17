@@ -36,6 +36,7 @@ class ExercisePhotosTest {
     private fun exercise(photo: String?) = Exercise(
         id = "0001",
         name = "barbell full squat",
+        nameEn = "barbell full squat",
         bodyPart = "upper legs",
         equipment = "barbell",
         target = "glutes",
